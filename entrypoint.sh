@@ -9,6 +9,12 @@ if [ ! -f "$CONFIG" ]; then
   exit 1
 fi
 
+# optional: FORCE_IPV4=1 makes every ssh tunnel resolve/connect over IPv4 only
+IPFLAG=""
+if [ "${FORCE_IPV4:-0}" = "1" ]; then
+  IPFLAG="-4"
+fi
+
 i=0
 SERVERS=""
 while IFS= read -r line || [ -n "$line" ]; do
@@ -34,9 +40,10 @@ $SERVER_LINE"
 
   (
     while true; do
-      sshpass -p "$pass" ssh -N -D 127.0.0.1:${lport} \
+      sshpass -p "$pass" ssh $IPFLAG -q -N -D 127.0.0.1:${lport} \
         -o StrictHostKeyChecking=accept-new \
         -o UserKnownHostsFile=/tmp/kh_${i} \
+        -o LogLevel=ERROR \
         -o ServerAliveInterval=30 \
         -o ServerAliveCountMax=3 \
         -o ExitOnForwardFailure=yes \

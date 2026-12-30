@@ -82,8 +82,8 @@ python3 scripts/validate_tunnels.py tunnels.txt --live
 
 ## Hardening (optional)
 
-- Force IPv4 exits: `ssh -4` in `entrypoint.sh` if a target rejects IPv6.
-- Tighten logs: haproxy already runs with `-q`.
+- Force IPv4 exits: set `FORCE_IPV4=1` (env) — every tunnel then uses `ssh -4`.
+- Quiet logs: ssh runs with `-q -o LogLevel=ERROR` (no MOTD banners); haproxy runs with `-q`.
 - Use key auth instead of password: replace `sshpass ... ssh -p` with `ssh -i`, and move credentials out of `tunnels.txt`.
 
 ## Security notes
