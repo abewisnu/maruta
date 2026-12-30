@@ -63,8 +63,17 @@ h2{font-size:clamp(1.2rem,2.4vw,1.5rem);margin:0 0 .85rem;letter-spacing:-.01em;
 .term .ok{color:var(--accent)}
 .term .line{white-space:pre-wrap;overflow-wrap:anywhere}
 .term .cmd{color:var(--dim)}
-#hero-term{min-height:6.9em}
-#hero-term.typing::after{content:"▋";color:var(--accent);animation:blink 1s steps(1) infinite}
+.topo{background:var(--bg-soft);border:1px solid var(--line);border-radius:6px;padding:.45rem;overflow:hidden}
+.topo svg{display:block;width:100%;height:auto;font-family:var(--mono)}
+.topo-box rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.topo-box text{fill:var(--fg);font-size:13px}
+.topo-box text.sub{fill:var(--dim);font-size:9.5px}
+.topo-line{fill:none;stroke:var(--line);stroke-width:1.5}
+.topo-tunnel rect{transition:stroke .2s ease,fill .2s ease}
+.topo-tunnel.active rect{stroke:var(--accent);fill:#0f160c}
+.topo-tunnel.down rect{stroke:#ff6b6b;stroke-dasharray:3 3}
+.topo-tunnel.down text{fill:#ff6b6b}
+.topo-pkt{fill:var(--accent)}
 .cursor{display:inline-block;width:.55em;height:.95em;background:var(--accent);vertical-align:-.1em;animation:blink 1.1s steps(1) infinite}
 
 /* sections */

@@ -42,7 +42,52 @@
       <a class="btn ghost" href="https://github.com/abewisnu/maruta">github</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta/wiki">wiki</a>
     </div>
-    <pre class="term" id="hero-term" aria-label="example terminal session"></pre>
+    <div class="topo" id="topo">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Topology animation: clients connect to haproxy on port 1080, which balances traffic across SSH tunnels to remote hosts">
+        <g class="topo-box">
+          <rect x="16" y="118" width="96" height="48" rx="4"/>
+          <text x="64" y="139" text-anchor="middle">clients</text>
+          <text x="64" y="153" text-anchor="middle" class="sub">curl · app</text>
+        </g>
+        <g class="topo-box" id="topo-haproxy">
+          <rect x="168" y="108" width="150" height="68" rx="4"/>
+          <text x="243" y="132" text-anchor="middle">haproxy :1080</text>
+          <text x="243" y="148" text-anchor="middle" class="sub" id="topo-balance">roundrobin</text>
+          <text x="243" y="163" text-anchor="middle" class="sub" id="topo-state">4 tunnels up</text>
+        </g>
+        <g class="topo-box topo-tunnel" data-i="0">
+          <rect x="410" y="32" width="130" height="36" rx="4"/>
+          <text x="475" y="55" text-anchor="middle">t0 :1081</text>
+        </g>
+        <g class="topo-box topo-tunnel" data-i="1">
+          <rect x="410" y="86" width="130" height="36" rx="4"/>
+          <text x="475" y="109" text-anchor="middle">t1 :1082</text>
+        </g>
+        <g class="topo-box topo-tunnel" data-i="2">
+          <rect x="410" y="140" width="130" height="36" rx="4"/>
+          <text x="475" y="163" text-anchor="middle">t2 :1083</text>
+        </g>
+        <g class="topo-box topo-tunnel" data-i="3">
+          <rect x="410" y="194" width="130" height="36" rx="4"/>
+          <text x="475" y="217" text-anchor="middle">t3 :1084</text>
+        </g>
+        <g class="topo-box" id="topo-remote">
+          <rect x="600" y="118" width="140" height="48" rx="4"/>
+          <text x="670" y="139" text-anchor="middle">ssh -D</text>
+          <text x="670" y="153" text-anchor="middle" class="sub">remote hosts</text>
+        </g>
+        <path class="topo-line" d="M112 142 L168 142"/>
+        <path class="topo-line" d="M318 142 L410 50"/>
+        <path class="topo-line" d="M318 142 L410 104"/>
+        <path class="topo-line" d="M318 142 L410 158"/>
+        <path class="topo-line" d="M318 142 L410 212"/>
+        <path class="topo-line" d="M540 50 L600 142"/>
+        <path class="topo-line" d="M540 104 L600 142"/>
+        <path class="topo-line" d="M540 158 L600 142"/>
+        <path class="topo-line" d="M540 212 L600 142"/>
+        <g id="topo-packets"></g>
+      </svg>
+    </div>
   </div>
 </section>
 <section class="section" id="why">
