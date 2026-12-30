@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration — maruta</title>
+<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin or failover, health checks, auto-respawn, Docker-ready. MIT.">
+<meta name="theme-color" content="#050607">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
+<link rel="apple-touch-icon" href="assets/maruta-1024.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" aria-label="maruta home">
+      <img src="assets/maruta-32.png" width="24" height="24" alt="">
+      <span>maruta<span class="dot">_</span></span>
+    </a>
+        <nav class="nav" id="nav" aria-label="main">
+      <a href="index.html">home</a>
+      <a href="how-it-works.html">how</a>
+      <a href="quickstart.html">quick start</a>
+      <a href="configuration.html">config</a>
+      <a href="troubleshooting.html">troubleshooting</a>
+      <a href="links.html">links</a>
+    </nav>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="section" id="config">
+  <div class="wrap">
+    <p class="kicker">02 / config</p>
+    <h2>tunnels.txt</h2>
+    <div class="split">
+      <ul class="list">
+        <li>Four whitespace-separated fields: <code>HOST PORT USER PASS</code>.</li>
+        <li>Blank lines and <code>#</code> comments ignored.</li>
+        <li>Duplicate <code>host:user</code> skipped with a warning.</li>
+        <li>Reload: <code>docker kill -s HUP tunnel-lb</code>, or recreate the container.</li>
+        <li>Atomic-save editors leave the old inode mounted — recreate after editing.</li>
+      </ul>
+      <div class="codewrap">
+        <button class="copy" data-copy-target="tunnels-example" type="button">copy</button>
+        <pre class="term" id="tunnels-example"><span class="c"># HOST PORT USER PASS</span>
+tunnel-a.example.com 22 alice <strong>••••</strong>
+tunnel-b.example.com 22 bob   <strong>••••</strong>
+tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="env">
+  <div class="wrap">
+    <p class="kicker">04 / env</p>
+    <h2>Configuration</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>LOAD_BALANCE</code></td><td><code>roundrobin</code></td><td><code>roundrobin</code> / <code>rr</code> cycles; <code>failover</code> / <code>primary</code> / <code>standby</code> / <code>fifo</code> = first primary</td></tr>
+          <tr><td><code>FORCE_IPV4</code></td><td><code>0</code></td><td><code>1</code> adds <code>ssh -4</code> (dial side only; remote egress can still be IPv6)</td></tr>
+          <tr><td><code>IDLE_TIMEOUT</code></td><td><code>600</code></td><td>Haproxy idle timeout in seconds</td></tr>
+          <tr><td><code>KNOWN_HOSTS_DIR</code></td><td><code>/data/known_hosts</code></td><td>Per-host known_hosts files (<code>&lt;host&gt;.kh</code>), fallback <code>/tmp</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>maruta · one endpoint, many tunnels</span>
+    <span class="dim">v0.5.0 · <span id="year"></span></span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
