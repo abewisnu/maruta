@@ -51,13 +51,20 @@ jobs:
               -e PASSWORD_ACCESS=true -e USER_NAME=test -e USER_PASSWORD=test \
               -e TZ=UTC linuxserver/openssh-server:latest
           done
+          sleep 5
+          # linuxserver's sshd config ships AllowTcpForwarding no — enable it (real path /config/sshd/sshd_config)
+          for n in 0 1; do
+            docker exec sshd$n sed -i 's/^AllowTcpForwarding no/AllowTcpForwarding yes/' /config/sshd/sshd_config
+            docker restart sshd$n >/dev/null
+          done
+          sleep 5
 
           # 2. plain HTTP server to request through the SOCKS5 endpoint
           docker run -d --name web --network $NET python:3-alpine \
             python3 -m http.server 8000
 
           # 3. maruta: one tunnel per sshd, config in the tmpfs /config
-          printf 'sshd0 22 test test\nsshd1 22 test test\n' > e2e_tunnels.txt
+          printf 'sshd0 2222 test test\nsshd1 2222 test test\n' > e2e_tunnels.txt
           docker run -d --name maruta --network $NET --read-only --cap-drop ALL \
             --security-opt no-new-privileges:true --tmpfs /tmp \
             -p 127.0.0.1:18080:1080 \
