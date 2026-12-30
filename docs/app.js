@@ -17,16 +17,21 @@
     if (!tunnels.length || !layer) return;
 
     var TY = [50, 104, 158, 212];
+    var CLIENT = { x: 64, y: 142 };
+    var HAPROXY = { x: 243, y: 142 };
+    var REMOTE = { x: 670, y: 142 };
+    var LIFETIME = 1600;
+    var SPAWN_EVERY = 560;
     var down = -1;
     var rr = 0;
 
     // static snapshot for reduced-motion users
     if (reduce) {
-      [0, 1, 2, 3].forEach(function (i) {
+      tunnels.forEach(function (t, i) {
         var c = document.createElementNS(NS, 'circle');
         c.setAttribute('r', '3');
         c.setAttribute('class', 'topo-pkt');
-        c.setAttribute('cx', '478');
+        c.setAttribute('cx', '475');
         c.setAttribute('cy', String(TY[i]));
         layer.appendChild(c);
       });
@@ -41,23 +46,37 @@
       return 0;
     }
 
+    // Every packet follows the real route:
+    // client -> haproxy -> tunnel entry -> tunnel exit -> remote host.
+    function buildSegments(i) {
+      var pts = [CLIENT, HAPROXY, { x: 410, y: TY[i] }, { x: 540, y: TY[i] }, { x: 600, y: 142 }, REMOTE];
+      var lens = [], total = 0;
+      for (var k = 0; k < pts.length - 1; k++) {
+        var len = Math.hypot(pts[k + 1].x - pts[k].x, pts[k + 1].y - pts[k].y);
+        lens.push(len); total += len;
+      }
+      var acc = 0, segs = [];
+      for (var j = 0; j < lens.length; j++) {
+        var d = lens[j] / total;
+        segs.push({ a: pts[j], b: pts[j + 1], from: acc, to: acc + d });
+        acc += d;
+      }
+      return segs;
+    }
+
     var packets = [];
 
     function spawn() {
       var i = pick();
-      var ty = TY[i];
-      var segs = [
-        { a: { x: 112, y: 142 }, b: { x: 318, y: 142 }, d: 0.35 },
-        { a: { x: 318, y: 142 }, b: { x: 540, y: ty }, d: 0.40 },
-        { a: { x: 540, y: ty },  b: { x: 600, y: 142 }, d: 0.25 }
-      ];
       var c = document.createElementNS(NS, 'circle');
       c.setAttribute('r', '3.2');
       c.setAttribute('class', 'topo-pkt');
+      c.setAttribute('cx', String(CLIENT.x));
+      c.setAttribute('cy', String(CLIENT.y));
       layer.appendChild(c);
-      packets.push({ el: c, segs: segs, t: 0 });
+      packets.push({ el: c, segs: buildSegments(i), tunnel: tunnels[i], t: 0 });
       tunnels[i].classList.add('active');
-      setTimeout(function () { tunnels[i].classList.remove('active'); }, 380);
+      setTimeout(function () { tunnels[i].classList.remove('active'); }, 900);
     }
 
     var last = performance.now();
@@ -67,27 +86,24 @@
       last = now;
       for (var p = packets.length - 1; p >= 0; p--) {
         var pk = packets[p];
-        pk.t += dt / 1500;
+        pk.t += dt / LIFETIME;
         if (pk.t >= 1) {
           layer.removeChild(pk.el);
           packets.splice(p, 1);
           continue;
         }
-        var tt = pk.t, s = 0;
-        while (s < pk.segs.length - 1 && tt > pk.segs[s].d) {
-          tt -= pk.segs[s].d;
-          s++;
-        }
-        var f = Math.min(1, tt / pk.segs[s].d);
-        var a = pk.segs[s].a, b = pk.segs[s].b;
-        pk.el.setAttribute('cx', (a.x + (b.x - a.x) * f).toFixed(1));
-        pk.el.setAttribute('cy', (a.y + (b.y - a.y) * f).toFixed(1));
+        var s = 0;
+        while (s < pk.segs.length - 1 && pk.t > pk.segs[s].to) s++;
+        var seg = pk.segs[s];
+        var f = Math.max(0, Math.min(1, (pk.t - seg.from) / (seg.to - seg.from)));
+        pk.el.setAttribute('cx', (seg.a.x + (seg.b.x - seg.a.x) * f).toFixed(1));
+        pk.el.setAttribute('cy', (seg.a.y + (seg.b.y - seg.a.y) * f).toFixed(1));
       }
       requestAnimationFrame(frame);
     }
 
     setTimeout(spawn, 120);
-    setInterval(spawn, 420);
+    setInterval(spawn, SPAWN_EVERY);
     requestAnimationFrame(frame);
 
     // simulate one tunnel going down, traffic skips it
