@@ -17,6 +17,9 @@ jobs:
           python3 -m py_compile scripts/validate_tunnels.py scripts/generate_haproxy.cfg.py
           python3 scripts/generate_haproxy.cfg.py tunnels.example.txt /tmp/haproxy.cfg
 
+      - name: Shellcheck
+        run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable /mnt/entrypoint.sh
+
       - name: Build image
         run: docker compose build
 
