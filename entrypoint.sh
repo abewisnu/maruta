@@ -38,9 +38,11 @@ if [ ! -w "$KNOWN_DIR" ]; then
 fi
 
 set -f   # no globbing while splitting tunnels.txt lines
+lineno=0
 i=0
 SERVERS=""
 while IFS= read -r line || [ -n "$line" ]; do
+  lineno=$((lineno + 1))
   # skip blank lines and comments
   case "$line" in
     ''|\#*) continue ;;
@@ -53,7 +55,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     continue
   fi
   if [ "$#" -gt 4 ]; then
-    say "warning: line $i has extra fields (passwords cannot contain spaces); using first 4"
+    say "warning: line ${lineno} has extra fields (passwords cannot contain spaces); using first 4"
   fi
   host=$1; port=$2; user=$3; pass=$4
   case "$port" in

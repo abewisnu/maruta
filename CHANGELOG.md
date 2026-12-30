@@ -3,6 +3,19 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-12-30
+
+### Changed
+- Base image bumped `alpine:3.23` → `alpine:3.25` (dependabot #1).
+- `entrypoint.sh`: extra-field warning now reports the actual file line number.
+
+## [0.2.0] - 2026-12-30
+
+### Changed
+- `docker-publish.yml` now also triggers on `v*` tags and builds multi-arch (`linux/amd64`, `linux/arm64`).
+- GHCR publish pipeline now Trivy-scans the published image by digest before the job exits.
+- `entrypoint.sh`: warns on lines with more than 4 fields; SIGTERM now also stops tunnel and rotator subshells.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added
@@ -17,13 +30,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - `scripts/validate_tunnels.py` (format + `--live` auth check) and `scripts/generate_haproxy.cfg.py` (standalone config, mirrors runtime).
 - CI: config validation + image build (GHCR publish, Trivy scan).
 - Compose healthcheck (`nc -z 127.0.0.1 1080`) and bounded Docker log rotation.
-
-### [0.2.0] - 2026-12-30
-
-### Changed
-- `docker-publish.yml` now also triggers on `v*` tags and builds multi-arch (`linux/amd64`, `linux/arm64`).
-- GHCR publish pipeline now Trivy-scans the published image by digest before the job exits.
-- `entrypoint.sh`: warns on lines with more than 4 fields; SIGTERM now also stops tunnel and rotator subshells.
 
 ### Security
 - `tunnels.txt` mounted read-only at runtime, never baked into the image.

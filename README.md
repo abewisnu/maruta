@@ -161,7 +161,7 @@ maruta/
 ├── assets/                 # logos (16, 32, 512, 1024 px)
 ├── scripts/                # validate_tunnels.py, generate_haproxy.cfg.py
 ├── .github/workflows/      # ci.yml (validate + build), docker-publish.yml (GHCR)
-├── Dockerfile              # alpine:3.23 + openssh-client + sshpass + haproxy
+├── Dockerfile              # alpine:3.25 + openssh-client + sshpass + haproxy
 ├── docker-compose.yml      # service tunnel-lb, mounts tunnels.txt read-only
 ├── entrypoint.sh           # spawns ssh -D loops, generates & runs haproxy
 ├── tunnels.example.txt     # sample tunnel list
