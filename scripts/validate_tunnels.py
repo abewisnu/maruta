@@ -8,6 +8,7 @@ Usage:
 Format (one per line): HOST PORT USER PASS (space-separated)
 Lines starting with '#' and blank lines are ignored.
 """
+import os
 import shutil
 import socket
 import subprocess
@@ -48,15 +49,16 @@ def check_auth(host, port, user, pw):
     if not shutil.which("sshpass"):
         return None, "sshpass not installed"
     cmd = [
-        "sshpass", "-p", pw, "ssh", "-N",
+        "sshpass", "-e", "ssh",
         "-o", "StrictHostKeyChecking=accept-new",
         "-o", "ConnectTimeout=10",
         "-o", "PubkeyAuthentication=no",
         "-o", "PreferredAuthentications=password",
         "-p", port, f"{user}@{host}", "exit",
     ]
+    env = dict(os.environ, SSHPASS=pw)
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=25, env=env)
     except subprocess.TimeoutExpired:
         return False, "timeout"
     ok = r.returncode == 0

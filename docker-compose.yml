@@ -17,3 +17,18 @@ services:
       - /tmp
     volumes:
       - ./tunnels.txt:/config/tunnels.txt:ro
+      - known_hosts:/data/known_hosts
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 1080 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  known_hosts:

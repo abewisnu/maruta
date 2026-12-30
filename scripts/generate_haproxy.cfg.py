@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Generate haproxy.cfg from tunnels.txt (HOST PORT USER PASS per line).
+"""Generate a standalone haproxy.cfg from tunnels.txt (HOST PORT USER PASS per line).
+
+Mirrors the config the entrypoint writes at runtime (health check, redispatch,
+retry-on conn-failure, log to stderr) so it can be used for offline inspection.
 
 Usage:
-    python3 scripts/generate_haproxy.cfg.py [tunnels.txt] [haproxy.cfg]
+    LOAD_BALANCE=roundrobin python3 scripts/generate_haproxy.cfg.py [tunnels.txt] [haproxy.cfg]
 """
+import os
 import sys
 
 
@@ -11,41 +15,53 @@ def main() -> int:
     src = sys.argv[1] if len(sys.argv) > 1 else "tunnels.txt"
     dst = sys.argv[2] if len(sys.argv) > 2 else "haproxy.cfg"
 
+    mode = os.environ.get("LOAD_BALANCE", "roundrobin").lower()
+    balance = "first" if mode in ("failover", "primary", "standby", "fifo") else "roundrobin"
+
     servers = []
     with open(src) as f:
-        for i, line in enumerate(f):
+        for line in f:
             parts = line.split()
             if len(parts) != 4 or line.lstrip().startswith("#"):
                 continue
             lport = 1081 + len(servers)
             servers.append(
-                f"  server t{len(servers)} 127.0.0.1:{lport} check inter 5s fall 3 rise 2"
+                f"  server t{len(servers)} 127.0.0.1:{lport} check inter 2s fall 2 rise 1"
             )
 
     if not servers:
         print("no tunnels found", file=sys.stderr)
         return 1
 
-    cfg = """global
-  maxconn 2048
-
-defaults
-  mode tcp
-  timeout connect 5s
-  timeout client 60s
-  timeout server 60s
-
-frontend socks_in
-  bind *:1080
-  default_backend tunnels
-
-backend tunnels
-  balance roundrobin
-""" + "\n".join(servers) + "\n"
+    cfg = (
+        "global\n"
+        "  maxconn 4096\n"
+        "  log stderr format raw local0\n"
+        "\n"
+        "defaults\n"
+        "  mode tcp\n"
+        "  log global\n"
+        "  option tcplog\n"
+        "  timeout connect 3s\n"
+        "  timeout client 300s\n"
+        "  timeout server 300s\n"
+        "  retries 2\n"
+        "  option redispatch\n"
+        "  retry-on conn-failure\n"
+        "\n"
+        "frontend socks_in\n"
+        "  bind *:1080\n"
+        "  default_backend tunnels\n"
+        "\n"
+        "backend tunnels\n"
+        f"  balance {balance}\n"
+        + "\n".join(servers)
+        + "\n"
+    )
 
     with open(dst, "w") as f:
         f.write(cfg)
-    print(f"wrote {dst} with {len(servers)} backends")
+    print(f"wrote {dst} with {len(servers)} backends (balance={balance})")
     return 0
 
 

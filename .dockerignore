@@ -1,0 +1,4 @@
+# keep build context minimal; Dockerfile only needs entrypoint.sh + tunnels.example.txt
+*
+!entrypoint.sh
+!tunnels.example.txt

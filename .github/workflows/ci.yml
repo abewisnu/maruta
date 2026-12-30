@@ -11,8 +11,22 @@ jobs:
       - name: Validate example config
         run: python3 scripts/validate_tunnels.py tunnels.example.txt
 
+      - name: Syntax checks
+        run: |
+          sh -n entrypoint.sh
+          python3 -m py_compile scripts/validate_tunnels.py scripts/generate_haproxy.cfg.py
+          python3 scripts/generate_haproxy.cfg.py tunnels.example.txt /tmp/haproxy.cfg
+
       - name: Build image
         run: docker compose build
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: maruta-tunnel-lb:latest
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
 
       # End-to-end test requires real credentials in tunnels.txt.
       # Run it locally: docker compose up -d --build && curl -x socks5h://127.0.0.1:18080 https://ifconfig.me

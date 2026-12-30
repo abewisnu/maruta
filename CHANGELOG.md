@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
+
+## [0.1.0] - 2026-12-30
+
+### Added
+- One `ssh -D` tunnel per line of `tunnels.txt`, balanced by haproxy on a single SOCKS5 endpoint.
+- `LOAD_BALANCE` config: `roundrobin` (default) or `failover` (primary + hot standby).
+- `FORCE_IPV4=1` → every tunnel dials with `ssh -4`.
+- Health checks (`inter 2s fall 2 rise 1`), `option redispatch`, `retry-on conn-failure`.
+- Auto-respawn with exponential backoff (3s → 60s cap); backoff resets after 30s of uptime.
+- Structured container logs: tunnel lifecycle, haproxy UP/DOWN, one line per connection; log file bounded at 2 MiB.
+- Graceful shutdown: SIGTERM forwarded to haproxy.
+- Non-root container user `maruta`; `known_hosts` persisted in a named volume.
+- `scripts/validate_tunnels.py` (format + `--live` auth check) and `scripts/generate_haproxy.cfg.py` (standalone config, mirrors runtime).
+- CI: config validation + image build (GHCR publish, Trivy scan).
+- Compose healthcheck (`nc -z 127.0.0.1 1080`) and bounded Docker log rotation.
+
+### Security
+- `tunnels.txt` mounted read-only at runtime, never baked into the image.
+- Passwords passed via `SSHPASS` env (`sshpass -e`), not visible on the command line.
+- Container hardening: `cap_drop: ALL`, `read_only: true`, `no-new-privileges`, tmpfs `/tmp`.

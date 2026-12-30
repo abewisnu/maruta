@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python">
   <img src="https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
   <img src="https://img.shields.io/badge/ghcr.io-maruta-blue?style=for-the-badge&logo=github&logoColor=white" alt="GHCR">
+  <img src="https://github.com/abewisnu/maruta/actions/workflows/ci.yml/badge.svg" alt="CI">
 </p>
 
 <p align="center">
@@ -166,9 +167,15 @@ maruta/
 ├── .env.example            # LOAD_BALANCE, FORCE_IPV4
 ├── tunnels.txt             # real credentials — git-ignored, chmod 600
 ├── .env                    # local config — git-ignored
+├── CHANGELOG.md            # version history
+├── CONTRIBUTING.md         # how to contribute
+├── SECURITY.md             # vulnerability reporting
+├── .dockerignore           # minimal build context
 ├── LICENSE                 # MIT
 └── README.md
 ```
+
+Tunnel respawn uses exponential backoff (3s → 60s cap) and resets after 30s of healthy uptime; `docker compose ps` reports `healthy` via the compose healthcheck.
 
 ## 🩺 Troubleshooting
 
@@ -176,6 +183,8 @@ maruta/
 |---|---|
 | `No tunnels configured` | `tunnels.txt` is empty or malformed — each line needs 4 fields: `HOST PORT USER PASS` |
 | `docker logs` shows no traffic | Set `LOAD_BALANCE=roundrobin`, recreate container, run `docker compose logs -f tunnel-lb` |
+| `FORCE_IPV4=1` but exit IP still IPv6 | `ssh -4` only forces the tunnel connection over IPv4; the remote host may still egress IPv6 |
+| Tunnel alive but requests hang | Health check is Layer4 (ssh -D listener). A stuck upstream shows as UP until SSH keepalive (15s ×2) drops it |
 | Tunnel loops `closed, respawn in 3s` | Run `python3 scripts/validate_tunnels.py tunnels.txt --live` — check host/port/user/pass |
 | Sites reject connection | Exit IP may be IPv6 — set `FORCE_IPV4=1`, recreate |
 | `host.docker.internal` unresolved (Linux) | Add `extra_hosts: ["host.docker.internal:host-gateway"]` to consuming container |
@@ -187,7 +196,9 @@ maruta/
 - `tunnels.txt` is **not baked into the image**; it is mounted at runtime (`./tunnels.txt:/config/tunnels.txt:ro`).
 - Container hardening: `cap_drop: ALL`, `read_only: true`, `no-new-privileges`, `tmpfs /tmp`.
 - Published only on `127.0.0.1:18080` — do not change `ports:` to `0.0.0.0`.
-- SSH host keys trusted on first use (`accept-new`), stored in tmpfs.
+- SSH host keys trusted on first use (`accept-new`), persisted in the `known_hosts` named volume — a changed key is rejected.
+- Passwords passed through `SSHPASS` env (`sshpass -e`) instead of the command line.
+- Container runs as non-root user `maruta`.
 - Password rotation: edit `tunnels.txt` → `docker compose up -d --force-recreate tunnel-lb`.
 
 ## 📄 License
