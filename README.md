@@ -3,21 +3,21 @@
 Local SOCKS5 proxy: many SSH tunnels, one `ip:port` endpoint. Round-robin or failover balancing, auto-respawn, health-checked.
 
 ## What it does
-
 - Reads `tunnels.txt` (one `HOST PORT USER PASS` per line).
 - Opens one SSH dynamic forward (`ssh -D`) per line on `127.0.0.1:1081+i`.
 - haproxy (tcp mode) load-balances them on `:1080`, published as `127.0.0.1:18080`.
-- Balancing mode is selectable via `.env`: `roundrobin` (default) or `failover`.
+- Balancing mode selectable via `.env`: `roundrobin` (default) or `failover`.
 - Dead tunnels are skipped automatically (health check every 2s, `fall 2 rise 1`).
+- Optional `FORCE_IPV4=1` forces every tunnel to use `ssh -4` (IPv4 only).
 
-```
-client ──socks5──> 127.0.0.1:18080 ──> haproxy :1080 ──> 127.0.0.1:1081 (ssh-D host1)
-                                                        ├─> 127.0.0.1:1082 (ssh-D host2)
-                                                        └─> 127.0.0.1:1083 (ssh-D host3)
+```mermaid
+flowchart LR
+  C[client] -->|socks5| P["127.0.0.1:18080"] --> H["haproxy :1080"] --> T1["127.0.0.1:1081 ssh-D host1"]
+  H --> T2["127.0.0.1:1082 ssh-D host2"]
+  H --> T3["127.0.0.1:1083 ssh-D host3"]
 ```
 
 ## Usage
-
 ```sh
 # 1. copy and fill credentials
 cp tunnels.example.txt tunnels.txt
@@ -30,31 +30,23 @@ docker compose up -d --build
 curl -s --max-time 15 -x socks5h://127.0.0.1:18080 https://ifconfig.me
 ```
 
-Rotate exit IP: run curl multiple times — round-robin cycles through tunnels.
+Rotate exit IP: run `curl` multiple times — round-robin cycles through tunnels.
 
 ## Connect it to a client / proxy pool
-
 Any SOCKS5 client or proxy pool can use the single endpoint:
-
-```
-socks5://127.0.0.1:18080
-```
+`socks5://127.0.0.1:18080`
 
 If the consumer runs inside Docker, use `socks5://host.docker.internal:18080`
 (Linux needs `extra_hosts: ["host.docker.internal:host-gateway"]`).
 
 ## Adding / removing tunnels
-
 Edit `tunnels.txt`, then:
-
 ```sh
 docker compose up -d --build --force-recreate tunnel-lb
 ```
-
 The entrypoint reads `tunnels.txt` only at startup.
 
 ## Configuration (`.env`)
-
 ```sh
 cp .env.example .env
 ```
@@ -67,50 +59,39 @@ cp .env.example .env
 Changing `.env` requires `docker compose up -d --force-recreate tunnel-lb` to take effect.
 
 ## Scripts
-
-| Script | Purpose |
-|---|---|
-| `scripts/validate_tunnels.py` | validate `tunnels.txt` format, optionally live check with `--live` |
-| `scripts/generate_haproxy.cfg.py` | optional — generate a standalone `haproxy.cfg` from `tunnels.txt`; the entrypoint already generates its own config at startup |
+- `scripts/validate_tunnels.py` – validate `tunnels.txt` format, optionally live check with `--live`.
+- `scripts/generate_haproxy.cfg.py` – optional generator of a standalone `haproxy.cfg` from `tunnels.txt`; the entrypoint generates its own config at startup.
 
 Example:
-
 ```sh
 python3 scripts/validate_tunnels.py tunnels.example.txt
 python3 scripts/validate_tunnels.py tunnels.txt --live
 ```
 
 ## Config / files
-
-| File | Purpose |
-|---|---|
-| `Dockerfile` | alpine + openssh-client + sshpass + haproxy |
-| `entrypoint.sh` | parse tunnels.txt, spawn ssh -D children, exec haproxy |
-| `docker-compose.yml` | service definition |
-| `tunnels.txt` | tunnel list (secrets, not for commit) |
-| `tunnels.example.txt` | sample tunnel list |
-| `.env` | local runtime config (git-ignored) |
-| `.env.example` | sample runtime config (`LOAD_BALANCE`, `FORCE_IPV4`) |
-| `scripts/validate_tunnels.py` | format + liveness checker |
-| `scripts/generate_haproxy.cfg.py` | optional haproxy config generator |
-| `.github/workflows/ci.yml` | CI: validate example config + build image |
-| `LICENSE` | MIT |
+- `Dockerfile` – alpine:3.20 base, installs openssh-client sshpass ca-certificates haproxy; copies `entrypoint.sh`, `tunnels.txt`; ENTRYPOINT `/entrypoint.sh`.
+- `entrypoint.sh` – parses `tunnels.txt`, spawns `ssh -D` children, execs generated `haproxy` config.
+- `docker-compose.yml` – service `tunnel-lb` (port `127.0.0.1:18080→1080/tcp`, read_only, cap_drop ALL, no-new-privileges, tmpfs /tmp).
+- `tunnels.txt` – tunnel list (secrets, **not** for commit).
+- `tunnels.example.txt` – sample tunnel list.
+- `.env` – local runtime config (git-ignored).
+- `.env.example` – sample runtime config (`LOAD_BALANCE`, `FORCE_IPV4`); git-ignored.
+- `scripts/validate_tunnels.py`, `scripts/generate_haproxy.cfg.py` – Python helpers.
+- `.github/workflows/ci.yml` – CI: validate example config + build image.
+- `LICENSE` – MIT (XSCODE 2026).
 
 ## Hardening (optional)
-
 - Force IPv4 exits: set `FORCE_IPV4=1` (env) — every tunnel then uses `ssh -4`.
 - Quiet logs: ssh runs with `-q -o LogLevel=ERROR` (no MOTD banners); haproxy runs with `-q`.
-- Use key auth instead of password: replace `sshpass ... ssh -p` with `ssh -i`, and move credentials out of `tunnels.txt`.
+- Key auth instead of password: replace `sshpass ... ssh -p` with `ssh -i`, move credentials out of `tunnels.txt`.
 
 ## Security notes
-
-- Container: `USER nobody`, `cap_drop: ALL`, `read_only: true`, `no-new-privileges`, `tmpfs /tmp`.
-- Only `127.0.0.1` is exposed. Do not change `ports:` to `0.0.0.0`.
+- Container: `USER` unset in Dockerfile, runs minimal; `cap_drop: ALL`, `read_only: true`, `no-new-privileges`, `tmpfs /tmp`.
+- Only `127.0.0.1` exposed. Do not change `ports:` to `0.0.0.0`.
 - `tunnels.txt` holds plaintext passwords — `chmod 600`, never commit.
-- SSH host keys are trusted on first use (`accept-new`), stored in tmpfs.
-- Exit IPs are datacenter IPs — sites with strict IP reputation may still block.
-- Password rotation: edit `tunnels.txt` then recreate the service; the tunnel auto-respawns on failure.
+- SSH host keys trusted on first use (`accept-new`), stored in tmpfs.
+- Exit IPs are datacenter IPs — sites may still block.
+- Password rotation: edit `tunnels.txt` then recreate the service; tunnel auto-respawns on failure.
 
 ## License
-
-MIT (add a `LICENSE` file before publishing).
+MIT (XSCODE 2026).
