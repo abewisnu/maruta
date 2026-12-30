@@ -2,12 +2,12 @@
 """Validate tunnels.txt format and optionally check tunnel liveness.
 
 Usage:
-    python3 scripts/validate_tunnels.py tunnels.txt [--live]
+    python3 scripts/validate_tunnels.py tunnels.txt          # format only
+    python3 scripts/validate_tunnels.py tunnels.txt --live   # format + reachability/auth
 
 Format (one per line): HOST PORT USER PASS (space-separated)
 Lines starting with '#' and blank lines are ignored.
 """
-import re
 import shutil
 import socket
 import subprocess
@@ -15,8 +15,7 @@ import sys
 
 
 def load_lines(path):
-    entries = []
-    bad = []
+    entries, bad = [], []
     with open(path) as f:
         for n, raw in enumerate(f, 1):
             line = raw.strip()
@@ -27,10 +26,10 @@ def load_lines(path):
                 bad.append(f"line {n}: expected 4 fields (HOST PORT USER PASS), got {len(parts)}: {line!r}")
                 continue
             host, port, user, pw = parts
-            if not 1 <= int(port) <= 65535:
-                bad.append(f"line {n}: port out of range: {port}")
+            if not port.isdigit() or not (1 <= int(port) <= 65535):
+                bad.append(f"line {n}: invalid port: {port}")
                 continue
-            if not all(s for s in (host, user, pw)):
+            if not all((host, user, pw)):
                 bad.append(f"line {n}: empty field")
                 continue
             entries.append((n, host, port, user, pw))
@@ -45,44 +44,54 @@ def check_tcp(host, port, timeout=8):
         return False, str(e)
 
 
-def check_auth(host, port, user, pw, timeout=15):
+def check_auth(host, port, user, pw):
     if not shutil.which("sshpass"):
         return None, "sshpass not installed"
     cmd = [
-        "sshpass", "-p", pw, "ssh", "-N", "-o", "BatchMode=no",
+        "sshpass", "-p", pw, "ssh", "-N",
         "-o", "StrictHostKeyChecking=accept-new",
-        "-o", "ConnectTimeout=10", "-o", "PubkeyAuthentication=no",
+        "-o", "ConnectTimeout=10",
+        "-o", "PubkeyAuthentication=no",
         "-o", "PreferredAuthentications=password",
         "-p", port, f"{user}@{host}", "exit",
     ]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 10)
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
+    except subprocess.TimeoutExpired:
+        return False, "timeout"
     ok = r.returncode == 0
     detail = (r.stderr or r.stdout).strip().splitlines()
     return ok, detail[-1] if detail else ""
 
 
 def main():
-    if len(sys.argv) < 2:
+    args = sys.argv[1:]
+    if not args:
         print(__doc__)
         return 2
-    path = sys.argv[1]
-    live = "--live" in sys.argv[2:]
+    path = args[0]
+    live = "--live" in args[1:]
 
     entries, bad = load_lines(path)
     for b in bad:
         print(f"FORMAT-FAIL {b}")
-    for n, host, port, user, pw in entries:
-        ok, why = check_tcp(host, port)
-        print(f"{'OK  ' if ok else 'DEAD'} {host}:{port} (line {n})" + (f" — {why}" if not ok else ""))
-        if live:
-            aok, awhy = check_auth(host, port, user, pw)
-            tag = {True: "AUTH-OK ", False: "AUTH-FAIL", None: "AUTH-SKIP "}[aok]
-            print(f"     {tag} {awhy}")
 
-    total = len(entries)
-    dead = sum(1 for n, h, p, *_ in entries if not check_tcp(h, p)[0])
-    print(f"\n{total} tunnel(s), {dead} unreachable, {len(bad)} format error(s)")
-    return 1 if (bad or dead == total and total) else 0
+    dead = 0
+    for n, host, port, user, pw in entries:
+        if not live:
+            print(f"OK   {host}:{port} (line {n})")
+            continue
+        ok, why = check_tcp(host, port)
+        if not ok:
+            dead += 1
+            print(f"DEAD {host}:{port} (line {n}) — {why}")
+            continue
+        aok, awhy = check_auth(host, port, user, pw)
+        tag = {True: "AUTH-OK ", False: "AUTH-FAIL", None: "AUTH-SKIP"}[aok]
+        print(f"OK   {host}:{port} (line {n}) {tag} {awhy}")
+
+    print(f"\n{len(entries)} tunnel(s), {dead} unreachable, {len(bad)} format error(s)")
+    return 1 if bad or (live and entries and dead == len(entries)) else 0
 
 
 if __name__ == "__main__":
