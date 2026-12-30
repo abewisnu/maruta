@@ -9,6 +9,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
 <link rel="apple-touch-icon" href="assets/maruta-1024.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,11 +24,11 @@
       <span>maruta<span class="dot">_</span></span>
     </a>
         <nav class="nav" id="nav" aria-label="main">
-      <a href="index.html">home</a>
-      <a href="how-it-works.html">how</a>
-      <a href="quickstart.html">quick start</a>
-      <a href="configuration.html">config</a>
-      <a href="troubleshooting.html">troubleshooting</a>
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html">How</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="configuration.html">Config</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
   </div>
@@ -34,8 +37,8 @@
 <main id="main">
 <section class="section" id="config">
   <div class="wrap">
-    <p class="kicker">02 / config</p>
-    <h2>tunnels.txt</h2>
+    <p class="kicker">02 / Config</p>
+    <h2>Tunnel Configuration</h2>
     <div class="split">
       <ul class="list list-icons">
         <li>Four whitespace-separated fields: <code>HOST PORT USER PASS</code>.</li>
@@ -45,7 +48,7 @@
         <li>Atomic-save editors leave the old inode mounted — recreate after editing.</li>
       </ul>
       <div class="codewrap">
-        <button class="copy" data-copy-target="tunnels-example" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>copy</button>
+        <button class="copy" data-copy-target="tunnels-example" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>Copy</button>
         <pre class="term" id="tunnels-example"><span class="c"># HOST PORT USER PASS</span>
 tunnel-a.example.com 22 alice <strong>••••</strong>
 tunnel-b.example.com 22 bob   <strong>••••</strong>
@@ -56,7 +59,7 @@ tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
 </section>
 <section class="section" id="env">
   <div class="wrap">
-    <p class="kicker">04 / env</p>
+    <p class="kicker">04 / Env</p>
     <h2>Configuration</h2>
     <div class="tablewrap">
       <table>

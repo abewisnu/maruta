@@ -9,6 +9,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
 <link rel="apple-touch-icon" href="assets/maruta-1024.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,11 +24,11 @@
       <span>maruta<span class="dot">_</span></span>
     </a>
         <nav class="nav" id="nav" aria-label="main">
-      <a href="index.html">home</a>
-      <a href="how-it-works.html">how</a>
-      <a href="quickstart.html">quick start</a>
-      <a href="configuration.html">config</a>
-      <a href="troubleshooting.html">troubleshooting</a>
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html">How</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="configuration.html">Config</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
   </div>
@@ -34,13 +37,13 @@
 <main id="main">
 <section class="hero" id="top">
   <div class="wrap">
-    <p class="kicker">v0.5.0 · local · single host · MIT</p>
-    <h1>One SOCKS5 endpoint.<br>Many SSH tunnels.</h1>
+    <p class="kicker">v0.5.0 · Local · Single Host · MIT</p>
+    
     <p class="lede">Keeps N <code>ssh -D</code> tunnels alive and exposes one SOCKS5 port in front of them. Round-robin or failover, health checks, exponential backoff.</p>
     <div class="actions">
-      <a class="btn" href="quickstart.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg></span>quick start</a>
-      <a class="btn ghost" href="https://github.com/abewisnu/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21c-4 1-4-2-5-2m10 4v-3.5a4.5 4.5 0 00-1.3-3.2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1.1-.3-3.6 1.3a11.4 11.4 0 00-6 0C6.3 2.4 5.2 2.7 5.2 2.7A4.3 4.3 0 003.9 5.7 4.6 4.6 0 003.9 9c0 4.6 2.7 5.7 5.5 6a4.5 4.5 0 00-1.3 3.2V23"/></svg></span>github</a>
-      <a class="btn ghost" href="https://github.com/abewisnu/maruta/wiki"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>wiki</a>
+      <a class="btn" href="quickstart.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg></span>Quick start</a>
+      <a class="btn ghost" href="https://github.com/abewisnu/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21c-4 1-4-2-5-2m10 4v-3.5a4.5 4.5 0 00-1.3-3.2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1.1-.3-3.6 1.3a11.4 11.4 0 00-6 0C6.3 2.4 5.2 2.7 5.2 2.7A4.3 4.3 0 003.9 5.7 4.6 4.6 0 003.9 9c0 4.6 2.7 5.7 5.5 6a4.5 4.5 0 00-1.3 3.2V23"/></svg></span>Github</a>
+      <a class="btn ghost" href="https://github.com/abewisnu/maruta/wiki"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>Wiki</a>
     </div>
     <div class="topo" id="topo">
       <svg viewBox="0 0 760 300" role="img" aria-label="Topology animation: clients connect to haproxy on port 1080, which balances traffic across SSH tunnels to remote hosts">
@@ -92,18 +95,18 @@
 </section>
 <section class="section" id="why">
   <div class="wrap">
-    <p class="kicker">why maruta</p>
-    <h2>One endpoint. Fewer moving parts.</h2>
+    <p class="kicker">Why Maruta</p>
+    <h2>One Endpoint. Fewer Moving Parts.</h2>
     <div class="rows">
-      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h8l10-3v12L11 17H3z"/><path d="M3 8l9 3M11 12v4l-9-3"/></svg></span><span class="tag">single port</span><p>Point every client at one local SOCKS5 endpoint instead of configuring each tunnel separately.</p></div>
-      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span><span class="tag">auto balance</span><p>Round-robin or failover across all tunnels. Dead tunnels drop out of rotation automatically.</p></div>
-      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tag">self-healing</span><p>Each tunnel respawns with exponential backoff and recovers without manual intervention.</p></div>
-      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M4 6l16 12M20 6L4 18"/></svg></span><span class="tag">exit IP rotate</span><p>New connections rotate across healthy tunnels — useful for avoiding per-IP limits.</p></div>
-      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M7 21h10M12 17v4"/></svg></span><span class="tag">docker ready</span><p>Small Alpine image, non-root, multi-arch (amd64 + arm64), GHCR published.</p></div>
+      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h8l10-3v12L11 17H3z"/><path d="M3 8l9 3M11 12v4l-9-3"/></svg></span><span class="tag">Single Port</span><p>Point every client at one local SOCKS5 endpoint instead of configuring each tunnel separately.</p></div>
+      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span><span class="tag">Auto Balance</span><p>Round-robin or failover across all tunnels. Dead tunnels drop out of rotation automatically.</p></div>
+      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tag">Self-Healing</span><p>Each tunnel respawns with exponential backoff and recovers without manual intervention.</p></div>
+      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M4 6l16 12M20 6L4 18"/></svg></span><span class="tag">Exit IP Rotate</span><p>New connections rotate across healthy tunnels — useful for avoiding per-IP limits.</p></div>
+      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M7 21h10M12 17v4"/></svg></span><span class="tag">Docker Ready</span><p>Small Alpine image, non-root, multi-arch (amd64 + arm64), GHCR published.</p></div>
     </div>
     <div class="links" style="margin-top:1rem">
       <a href="how-it-works.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.5-1.5"/></svg></span>how it works</a>
-      <a href="quickstart.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>quick start</a>
+      <a href="quickstart.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>Quick start</a>
       <a href="configuration.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg></span>configuration</a>
       <a href="troubleshooting.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 015-2.5M9 9v5M9 9h4M9 9v-2M12 3L3 20h18z"/></svg></span>troubleshooting</a>
     </div>
@@ -112,11 +115,11 @@
 
 <section class="section" id="links">
   <div class="wrap">
-    <p class="kicker">links</p>
+    <p class="kicker">Links</p>
     <h2>Links</h2>
     <div class="links">
-      <a href="https://github.com/abewisnu/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21c-4 1-4-2-5-2m10 4v-3.5a4.5 4.5 0 00-1.3-3.2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1.1-.3-3.6 1.3a11.4 11.4 0 00-6 0C6.3 2.4 5.2 2.7 5.2 2.7A4.3 4.3 0 003.9 5.7 4.6 4.6 0 003.9 9c0 4.6 2.7 5.7 5.5 6a4.5 4.5 0 00-1.3 3.2V23"/></svg></span>github</a>
-      <a href="https://github.com/abewisnu/maruta/wiki"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>wiki</a>
+      <a href="https://github.com/abewisnu/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21c-4 1-4-2-5-2m10 4v-3.5a4.5 4.5 0 00-1.3-3.2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1.1-.3-3.6 1.3a11.4 11.4 0 00-6 0C6.3 2.4 5.2 2.7 5.2 2.7A4.3 4.3 0 003.9 5.7 4.6 4.6 0 003.9 9c0 4.6 2.7 5.7 5.5 6a4.5 4.5 0 00-1.3 3.2V23"/></svg></span>Github</a>
+      <a href="https://github.com/abewisnu/maruta/wiki"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>Wiki</a>
       <a href="https://github.com/abewisnu/maruta/pkgs/container/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12v13H6zM6 7l1-3h10l1 3M9 10h6M9 14h6M9 18h4"/></svg></span>ghcr image</a>
     </div>
     <p class="note">MIT. <code>tunnels.txt</code> and <code>.env</code> are git-ignored — never commit real credentials.</p>

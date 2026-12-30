@@ -36,13 +36,13 @@ FONT_SUB = ImageFont.truetype(MONO, int(9.5 * S))
 TY = [50, 104, 158, 212]        # tunnel box centers y
 TUNNELS = [("t0 :1081", 32), ("t1 :1082", 86), ("t2 :1083", 140), ("t3 :1084", 194)]
 
-DURATION = 10.0
+DURATION = 12.0
 FPS = 30
 SPAWN_START = 0.12
-SPAWN_EVERY = 0.42
-PKT_LIFETIME = 1.5
-DOWN_START = 1.68
-DOWN_END = 4.28
+SPAWN_EVERY = 0.56
+PKT_LIFETIME = 1.6
+DOWN_START = 1.9
+DOWN_END = 4.5
 
 
 def P(x, y):
@@ -137,18 +137,19 @@ def draw_frame(t):
         p_pos = (t - age0) / PKT_LIFETIME
         if p_pos < 0 or p_pos >= 1:
             continue
-        if p_pos <= 0.35:
-            f = p_pos / 0.35
-            x = 112 + (318 - 112) * f
-            y = 142
-        elif p_pos <= 0.75:
-            f = (p_pos - 0.35) / 0.40
-            x = 318 + (540 - 318) * f
-            y = 142 + (TY[idx] - 142) * f
-        else:
-            f = (p_pos - 0.75) / 0.25
-            x = 540 + (600 - 540) * f
-            y = TY[idx] + (142 - TY[idx]) * f
+        pts = [(64, 142), (243, 142), (410, TY[idx]), (540, TY[idx]), (600, 142), (670, 142)]
+        lens = [math.hypot(pts[k+1][0]-pts[k][0], pts[k+1][1]-pts[k][1]) for k in range(len(pts)-1)]
+        total = sum(lens)
+        acc = 0.0
+        x, y = pts[0]
+        for k, ln in enumerate(lens):
+            frac = ln / total
+            if p_pos <= acc + frac or k == len(lens) - 1:
+                f = max(0.0, min(1.0, (p_pos - acc) / frac))
+                x = pts[k][0] + (pts[k+1][0] - pts[k][0]) * f
+                y = pts[k][1] + (pts[k+1][1] - pts[k][1]) * f
+                break
+            acc += frac
         cx, cy = P(x, y)
         r = 3.2 * S
         d.ellipse([cx - r * 2.6, cy - r * 2.6, cx + r * 2.6, cy + r * 2.6], fill=PKT_GLOW)

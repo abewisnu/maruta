@@ -9,6 +9,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
 <link rel="apple-touch-icon" href="assets/maruta-1024.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,11 +24,11 @@
       <span>maruta<span class="dot">_</span></span>
     </a>
         <nav class="nav" id="nav" aria-label="main">
-      <a href="index.html">home</a>
-      <a href="how-it-works.html">how</a>
-      <a href="quickstart.html">quick start</a>
-      <a href="configuration.html">config</a>
-      <a href="troubleshooting.html">troubleshooting</a>
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html">How</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="configuration.html">Config</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
   </div>
@@ -34,8 +37,8 @@
 <main id="main">
 <section class="section" id="quick">
   <div class="wrap">
-    <p class="kicker">03 / quick start</p>
-    <h2>Run it</h2>
+    <p class="kicker">03 / Quick Start</p>
+    <h2>Run It</h2>
     <div class="split">
       <ol class="steps">
         <li><span class="stepnum">1</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code>, fill hosts.</li>
@@ -45,9 +48,9 @@
       </ol>
       <div class="code">
         <div class="tabs" role="tablist" aria-label="run mode">
-          <button class="tab" role="tab" aria-selected="true" data-pane="pane-docker"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span>compose</button>
-          <button class="tab" role="tab" aria-selected="false" data-pane="pane-pull"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12v13H6zM6 7l1-3h10l1 3M9 10h6M9 14h6M9 18h4"/></svg></span>ghcr</button>
-          <button class="copy" data-copy-target="pane-docker" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>copy</button>
+          <button class="tab" role="tab" aria-selected="true" data-pane="pane-docker"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span>Compose</button>
+          <button class="tab" role="tab" aria-selected="false" data-pane="pane-pull"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12v13H6zM6 7l1-3h10l1 3M9 10h6M9 14h6M9 18h4"/></svg></span>Ghcr</button>
+          <button class="copy" data-copy-target="pane-docker" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>Copy</button>
         </div>
         <div class="panes">
           <pre class="pane" id="pane-docker"><code>docker compose up -d --build
