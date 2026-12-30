@@ -1,6 +1,12 @@
+<p align="center">
+  <img src="assets/maruta-512×512.png" alt="maruta logo" width="120">
+</p>
+
 # maruta
 
 Local SOCKS5 proxy: many SSH tunnels, one `ip:port` endpoint. Round-robin or failover balancing, auto-respawn, health-checked.
+
+Logo assets: `assets/maruta-16×16.png` (favicon), `assets/maruta-32×32.png` (toolbar icon), `assets/maruta-512×512.png` (README), `assets/maruta-1024×1024.png` (master).
 
 ## What it does
 - Reads `tunnels.txt` (one `HOST PORT USER PASS` per line).
