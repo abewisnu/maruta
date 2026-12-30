@@ -13,17 +13,22 @@
   <img src="https://img.shields.io/badge/ghcr.io-maruta-blue?style=for-the-badge&logo=github&logoColor=white" alt="GHCR">
 </p>
 
-Local SOCKS5 proxy: many SSH tunnels, one `ip:port` endpoint. Round-robin or failover balancing, auto-respawn, health-checked.
+<p align="center">
+  <strong>One local SOCKS5 endpoint in front of many SSH tunnels.</strong><br>
+  Round-robin or failover balancing · health checks · auto-respawn · Docker-ready.
+</p>
 
-Logo assets: `assets/maruta-16×16.png` (favicon), `assets/maruta-32×32.png` (toolbar icon), `assets/maruta-512×512.png` (README), `assets/maruta-1024×1024.png` (master).
+---
 
-## What it does
-- Reads `tunnels.txt` (one `HOST PORT USER PASS` per line).
-- Opens one SSH dynamic forward (`ssh -D`) per line on `127.0.0.1:1081+i`.
-- haproxy (tcp mode) load-balances them on `:1080`, published as `127.0.0.1:18080`.
-- Balancing mode selectable via `.env`: `roundrobin` (default) or `failover`.
-- Dead tunnels are skipped automatically (health check every 2s, `fall 2 rise 1`).
-- Optional `FORCE_IPV4=1` forces every tunnel to use `ssh -4` (IPv4 only).
+## ✨ What it does
+
+- 📝 Reads `tunnels.txt` — one `HOST PORT USER PASS` per line.
+- 🔐 Opens one SSH dynamic forward (`ssh -D`) per line on `127.0.0.1:1081+i`.
+- ⚖️ haproxy (tcp mode) balances them on `:1080`, published as `127.0.0.1:18080`.
+- 🔁 Balancing mode selectable via `.env`: `roundrobin` (default) or `failover`.
+- ❤️ Dead tunnels are skipped automatically (health check every 2s, `fall 2 rise 1`).
+- 🛰️ `FORCE_IPV4=1` forces every tunnel to use `ssh -4` (IPv4 only).
+- 📜 Structured logs in `docker logs`: tunnel lifecycle, health events, every connection.
 
 ```mermaid
 flowchart LR
@@ -32,49 +37,66 @@ flowchart LR
   H --> T3["127.0.0.1:1083 ssh-D host3"]
 ```
 
-## Usage
+## 🚀 Quick Start
+
+**Requirements:** Docker with Compose v2 (`docker compose version`), and SSH accounts that allow password login (`sshpass`).
+
 ```sh
-# 1. copy and fill credentials
+# 1️⃣ Clone
+git clone https://github.com/abewisnu/maruta.git
+cd maruta
+
+# 2️⃣ Add tunnel credentials (one per line: HOST PORT USER PASS)
 cp tunnels.example.txt tunnels.txt
 chmod 600 tunnels.txt
+$EDITOR tunnels.txt
 
-# 2. build & run
+# 3️⃣ Optional: runtime config
+cp .env.example .env
+
+# 4️⃣ Build & start
 docker compose up -d --build
 
-# 3. verify
+# 5️⃣ Verify — prints your exit IP
 curl -s --max-time 15 -x socks5h://127.0.0.1:18080 https://ifconfig.me
 ```
 
-Rotate exit IP: run `curl` multiple times — round-robin cycles through tunnels.
+Run the check a few times — in `roundrobin` mode the exit IP rotates across tunnels. ✅
 
-## Prebuilt image (GHCR)
-Every push to `main` publishes an image to GitHub Container Registry:
-`ghcr.io/abewisnu/maruta:latest` (plus `:<full-sha>`).
+## 🧭 Usage
 
+### Rotate exit IP
 ```sh
-docker pull ghcr.io/abewisnu/maruta:latest
+for i in 1 2 3; do curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me; echo; done
 ```
-To run from the published image instead of building locally, replace `build: .` in `docker-compose.yml` with:
-```yaml
-image: ghcr.io/abewisnu/maruta:latest
+
+### Connect clients
+Any SOCKS5 client can use the single endpoint:
+
 ```
-First publish: make the package public in the repo → Packages → `maruta` → Package settings → Change visibility.
+socks5://127.0.0.1:18080
+```
 
-## Connect it to a client / proxy pool
-Any SOCKS5 client or proxy pool can use the single endpoint:
-`socks5://127.0.0.1:18080`
+| Client | Setting |
+|---|---|
+| `curl` | `curl -x socks5h://127.0.0.1:18080 https://example.com` |
+| `environment` | `ALL_PROXY=socks5h://127.0.0.1:18080` |
+| Docker container | `socks5://host.docker.internal:18080` — on Linux add `extra_hosts: ["host.docker.internal:host-gateway"]` |
 
-If the consumer runs inside Docker, use `socks5://host.docker.internal:18080`
-(Linux needs `extra_hosts: ["host.docker.internal:host-gateway"]`).
-
-## Adding / removing tunnels
-Edit `tunnels.txt`, then:
+### Watch logs
 ```sh
-docker compose up -d --build --force-recreate tunnel-lb
+docker compose logs -f tunnel-lb
 ```
-The entrypoint reads `tunnels.txt` only at startup.
+Shows tunnel start/close events, haproxy UP/DOWN health checks, and one line per connection:
 
-## Configuration (`.env`)
+```
+2026-12-30T13:31:12+0000 [maruta] tunnel t0 starting: user@host:22 -> 127.0.0.1:1081
+Server tunnels/t1 is UP, reason: Layer4 check passed ...
+192.168.148.1:56340 [30/Dec/2026:13:31:12.002] socks_in tunnels/t1 1/0/2183 5080 -- 2/2/1/0/0 0/0
+```
+
+## ⚙️ Configuration (`.env`)
+
 ```sh
 cp .env.example .env
 ```
@@ -84,42 +106,90 @@ cp .env.example .env
 | `LOAD_BALANCE` | `roundrobin` | `roundrobin` = each request cycles through tunnels; `failover` = first tunnel is primary, others hot standby |
 | `FORCE_IPV4` | `0` | `1` = every tunnel uses `ssh -4` (IPv4 only) |
 
-Changing `.env` requires `docker compose up -d --force-recreate tunnel-lb` to take effect.
-
-## Scripts
-- `scripts/validate_tunnels.py` – validate `tunnels.txt` format, optionally live check with `--live`.
-- `scripts/generate_haproxy.cfg.py` – optional generator of a standalone `haproxy.cfg` from `tunnels.txt`; the entrypoint generates its own config at startup.
-
-Example:
+Apply changes:
 ```sh
-python3 scripts/validate_tunnels.py tunnels.example.txt
-python3 scripts/validate_tunnels.py tunnels.txt --live
+docker compose up -d --force-recreate tunnel-lb
 ```
 
-## Config / files
-- `Dockerfile` – alpine:3.20 base, installs openssh-client sshpass ca-certificates haproxy; copies `entrypoint.sh`; ENTRYPOINT `/entrypoint.sh`. `tunnels.txt` is **mounted at runtime** (`./tunnels.txt:/config/tunnels.txt:ro`), never baked into the image.
-- `entrypoint.sh` – parses `tunnels.txt`, spawns `ssh -D` children, runs generated `haproxy` config with traffic logs piped to container stdout.
-- `docker-compose.yml` – service `tunnel-lb` (port `127.0.0.1:18080→1080/tcp`, read_only, cap_drop ALL, no-new-privileges, tmpfs /tmp).
-- `tunnels.txt` – tunnel list (secrets, **not** for commit).
-- `tunnels.example.txt` – sample tunnel list.
-- `.env` – local runtime config (git-ignored).
-- `.env.example` – sample runtime config (`LOAD_BALANCE`, `FORCE_IPV4`); git-ignored.
-- `scripts/validate_tunnels.py`, `scripts/generate_haproxy.cfg.py` – Python helpers.
-- `.github/workflows/ci.yml` – CI: validate example config + build image.
-- `LICENSE` – MIT (ABE WISNU 2026).
+> 💡 **Failover** switches new connections to a standby tunnel when the primary dies; connections already open are TCP-bound and drop (haproxy immediately retries failed handshakes via `option redispatch` + `retry-on conn-failure`).
 
-## Hardening (optional)
-- Force IPv4 exits: set `FORCE_IPV4=1` (env) — every tunnel then uses `ssh -4`.
-- Quiet logs: ssh runs with `-q -o LogLevel=ERROR` (no MOTD banners); haproxy runs with `-q`.
-- Key auth instead of password: replace `sshpass ... ssh -p` with `ssh -i`, move credentials out of `tunnels.txt`.
+## 🧩 Managing tunnels
 
-## Security notes
-- Container: `USER` unset in Dockerfile, runs minimal; `cap_drop: ALL`, `read_only: true`, `no-new-privileges`, `tmpfs /tmp`.
-- Only `127.0.0.1` exposed. Do not change `ports:` to `0.0.0.0`.
-- `tunnels.txt` holds plaintext passwords — `chmod 600`, never commit.
+Add, edit, or remove lines in `tunnels.txt`, then reload:
+
+```sh
+docker compose up -d --build --force-recreate tunnel-lb
+```
+
+`tunnels.txt` is read only at container start, so recreating is required.
+
+## 🐳 Prebuilt image (GHCR)
+
+Every push to `main` publishes `ghcr.io/abewisnu/maruta:latest` (plus `:<full-sha>`).
+
+```sh
+docker pull ghcr.io/abewisnu/maruta:latest
+```
+
+Prefer the published image? Replace `build: .` in `docker-compose.yml` with:
+
+```yaml
+image: ghcr.io/abewisnu/maruta:latest
+```
+
+> 🔓 First publish is private — make it public in repo → **Packages** → `maruta` → **Package settings** → **Change visibility**.
+
+## 🛠️ Scripts
+
+```sh
+# validate format only
+python3 scripts/validate_tunnels.py tunnels.txt
+
+# validate format + live reachability/auth check
+python3 scripts/validate_tunnels.py tunnels.txt --live
+
+# optional: standalone haproxy.cfg generator
+python3 scripts/generate_haproxy.cfg.py tunnels.txt haproxy.cfg
+```
+
+## 📁 Project structure
+
+```
+maruta/
+├── assets/                 # logos (16, 32, 512, 1024 px)
+├── scripts/                # validate_tunnels.py, generate_haproxy.cfg.py
+├── .github/workflows/      # ci.yml (validate + build), docker-publish.yml (GHCR)
+├── Dockerfile              # alpine:3.20 + openssh-client + sshpass + haproxy
+├── docker-compose.yml      # service tunnel-lb, mounts tunnels.txt read-only
+├── entrypoint.sh           # spawns ssh -D loops, generates & runs haproxy
+├── tunnels.example.txt     # sample tunnel list
+├── .env.example            # LOAD_BALANCE, FORCE_IPV4
+├── tunnels.txt             # real credentials — git-ignored, chmod 600
+├── .env                    # local config — git-ignored
+├── LICENSE                 # MIT
+└── README.md
+```
+
+## 🩺 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `No tunnels configured` | `tunnels.txt` is empty or malformed — each line needs 4 fields: `HOST PORT USER PASS` |
+| `docker logs` shows no traffic | Set `LOAD_BALANCE=roundrobin`, recreate container, run `docker compose logs -f tunnel-lb` |
+| Tunnel loops `closed, respawn in 3s` | Run `python3 scripts/validate_tunnels.py tunnels.txt --live` — check host/port/user/pass |
+| Sites reject connection | Exit IP may be IPv6 — set `FORCE_IPV4=1`, recreate |
+| `host.docker.internal` unresolved (Linux) | Add `extra_hosts: ["host.docker.internal:host-gateway"]` to consuming container |
+| `.env` change ignored | Must run `docker compose up -d --force-recreate tunnel-lb` |
+
+## 🔒 Security notes
+
+- `tunnels.txt` holds plaintext SSH passwords — `chmod 600`, never commit (git-ignored).
+- `tunnels.txt` is **not baked into the image**; it is mounted at runtime (`./tunnels.txt:/config/tunnels.txt:ro`).
+- Container hardening: `cap_drop: ALL`, `read_only: true`, `no-new-privileges`, `tmpfs /tmp`.
+- Published only on `127.0.0.1:18080` — do not change `ports:` to `0.0.0.0`.
 - SSH host keys trusted on first use (`accept-new`), stored in tmpfs.
-- Exit IPs are datacenter IPs — sites may still block.
-- Password rotation: edit `tunnels.txt` then recreate the service; tunnel auto-respawns on failure.
+- Password rotation: edit `tunnels.txt` → `docker compose up -d --force-recreate tunnel-lb`.
 
-## License
-MIT (ABE WISNU 2026).
+## 📄 License
+
+MIT — see [`LICENSE`](LICENSE).
