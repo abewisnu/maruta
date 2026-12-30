@@ -9,15 +9,19 @@
   --accent:#c8f269;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --max:940px;
+  --max:1000px;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;max-width:100%}
+html{scroll-behavior:smooth;max-width:100%;height:100%}
 body{
   margin:0;background:var(--bg);color:var(--fg);
   font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
   max-width:100%;overflow-x:clip;
+  min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;
 }
+main{flex:1 0 auto;width:100%}
+.foot{flex:none}
 img{max-width:100%;height:auto;display:block}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -25,7 +29,7 @@ code{font-family:var(--mono);font-size:.88em;color:var(--fg);overflow-wrap:anywh
 pre{margin:0;max-width:100%;overflow-x:auto}
 .skip{position:absolute;left:-999px;top:0;background:var(--panel);color:var(--fg);padding:.5rem .9rem;z-index:99}
 .skip:focus{left:.5rem;top:.5rem}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 1rem}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 1.75rem;width:100%}
 
 /* header */
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -40,12 +44,12 @@ pre{margin:0;max-width:100%;overflow-x:auto}
 .burger{display:none;background:none;border:1px solid var(--line);color:var(--fg);font-size:.9rem;padding:.2rem .5rem;border-radius:4px;cursor:pointer;margin-left:auto}
 
 /* hero */
-.hero{padding:2.75rem 0 2rem}
+.hero{padding:3.25rem 0 2.5rem}
 .kicker{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 .55rem}
 h1{font-size:clamp(1.65rem,4.5vw,2.6rem);line-height:1.1;margin:0 0 .75rem;letter-spacing:-.02em;font-weight:700;overflow-wrap:anywhere}
 h2{font-size:clamp(1.2rem,2.4vw,1.5rem);margin:0 0 .85rem;letter-spacing:-.01em;font-weight:700}
-.lede{max-width:62ch;color:var(--dim);font-size:.95rem;margin:0 0 1rem}
-.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.1rem}
+.lede{max-width:62ch;color:var(--dim);font-size:1rem;margin:0 0 1.25rem}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1.4rem}
 .btn{
   display:inline-block;padding:.42rem .75rem;border:1px solid var(--accent);border-radius:4px;
   background:var(--accent);color:#07080a;font-family:var(--mono);font-size:.75rem;font-weight:600;
@@ -63,7 +67,7 @@ h2{font-size:clamp(1.2rem,2.4vw,1.5rem);margin:0 0 .85rem;letter-spacing:-.01em;
 .term .ok{color:var(--accent)}
 .term .line{white-space:pre-wrap;overflow-wrap:anywhere}
 .term .cmd{color:var(--dim)}
-.topo{background:var(--bg-soft);border:1px solid var(--line);border-radius:6px;padding:.45rem;overflow:hidden}
+.topo{background:var(--bg-soft);border:1px solid var(--line);border-radius:6px;padding:.6rem;overflow:hidden}
 .topo svg{display:block;width:100%;height:auto;font-family:var(--mono)}
 .topo-box rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
 .topo-box text{fill:var(--fg);font-size:13px}
@@ -77,16 +81,16 @@ h2{font-size:clamp(1.2rem,2.4vw,1.5rem);margin:0 0 .85rem;letter-spacing:-.01em;
 .cursor{display:inline-block;width:.55em;height:.95em;background:var(--accent);vertical-align:-.1em;animation:blink 1.1s steps(1) infinite}
 
 /* sections */
-.section{padding:2rem 0;border-top:1px solid var(--line)}
-.rows{display:flex;flex-direction:column;gap:.5rem}
-.row{display:flex;gap:.75rem;align-items:baseline;border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:.55rem .75rem}
+.section{padding:2.5rem 0;border-top:1px solid var(--line)}
+.rows{display:flex;flex-direction:column;gap:.6rem}
+.row{display:flex;gap:1rem;align-items:baseline;border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:.7rem .9rem}
 .row .tag{font-family:var(--mono);font-size:.66rem;color:var(--accent);border:1px solid rgba(200,242,105,.3);border-radius:3px;padding:.05rem .35rem;flex:none}
 .row p{margin:0;color:var(--dim);font-size:.85rem}
 .row code{color:var(--fg)}
 
-.split{display:grid;grid-template-columns:1fr;gap:1rem;align-items:start}
+.split{display:grid;grid-template-columns:1fr;gap:1.25rem;align-items:start}
 .split > *{min-width:0}
-@media (min-width:720px){.split{grid-template-columns:1fr 1fr}}
+@media (min-width:720px){.split{grid-template-columns:1fr 1fr;gap:1.5rem}}
 
 .list{color:var(--dim);font-size:.85rem;padding-left:1rem;margin:0}
 .list li{margin:.25rem 0}
@@ -129,7 +133,7 @@ td code{color:var(--fg)}
 .links a{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);border-radius:4px;padding:.4rem .7rem;background:var(--panel)}
 .links a:hover{text-decoration:none;border-color:var(--accent)}
 
-.foot{border-top:1px solid var(--line);padding:1rem 0;color:var(--faint);font-family:var(--mono);font-size:.68rem}
+.foot{border-top:1px solid var(--line);padding:1.25rem 0;color:var(--faint);font-family:var(--mono);font-size:.68rem}
 .foot-in{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .dim{color:var(--faint)}
 
@@ -147,14 +151,30 @@ td code{color:var(--fg)}
   .nav a:last-child{border-bottom:0}
   .nav a.active::after{display:none}
   .burger{display:block}
-  .hero{padding:1.75rem 0 1.25rem}
-  .section{padding:1.5rem 0}
+  .wrap{padding:0 1.1rem}
+  .top-in{gap:.5rem}
+  .hero{padding:1.5rem 0 1.25rem}
+  .kicker{font-size:.64rem;letter-spacing:.12em;margin-bottom:.45rem}
+  h1{font-size:1.55rem;line-height:1.15;margin-bottom:.6rem}
+  h2{font-size:1.15rem;margin-bottom:.65rem}
+  .lede{font-size:.9rem;margin-bottom:.9rem}
+  .actions{gap:.45rem;margin-bottom:1rem}
+  .btn{padding:.45rem .8rem;font-size:.74rem}
+  .section{padding:1.6rem 0}
+  .topo{padding:.35rem;margin-top:.5rem}
   /* let code wrap instead of forcing page-wide scroll */
   .term,.pane{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.72rem}
+  .pane{padding:.6rem .65rem}
+  .codewrap .term{padding:.6rem .65rem;padding-top:1.9rem}
   .tablewrap{border:0}
   table{font-size:.76rem}
-  th,td{padding:.4rem .4rem}
-  .row{flex-direction:column;gap:.25rem}
+  th,td{padding:.4rem .35rem}
+  .row{flex-direction:column;gap:.3rem;padding:.65rem .75rem}
+  .rows{gap:.5rem}
+  .links{gap:.4rem}
+  .links a{font-size:.74rem;padding:.45rem .7rem}
+  .foot{padding:.85rem 0}
+  .foot-in{flex-direction:column;gap:.2rem}
 }
 
 @media (prefers-reduced-motion:reduce){
