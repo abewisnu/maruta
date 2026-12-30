@@ -78,7 +78,7 @@ python3 scripts/validate_tunnels.py tunnels.txt --live
 - `.env.example` – sample runtime config (`LOAD_BALANCE`, `FORCE_IPV4`); git-ignored.
 - `scripts/validate_tunnels.py`, `scripts/generate_haproxy.cfg.py` – Python helpers.
 - `.github/workflows/ci.yml` – CI: validate example config + build image.
-- `LICENSE` – MIT.
+- `LICENSE` – MIT (ABE WISNU 2026).
 
 ## Hardening (optional)
 - Force IPv4 exits: set `FORCE_IPV4=1` (env) — every tunnel then uses `ssh -4`.
@@ -94,4 +94,4 @@ python3 scripts/validate_tunnels.py tunnels.txt --live
 - Password rotation: edit `tunnels.txt` then recreate the service; tunnel auto-respawns on failure.
 
 ## License
-MIT. See `LICENSE`.
+MIT (ABE WISNU 2026).
