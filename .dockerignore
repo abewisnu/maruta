@@ -1,4 +1,5 @@
-# keep build context minimal; Dockerfile only needs entrypoint.sh + tunnels.example.txt
+# keep build context minimal; Dockerfile only needs entrypoint.sh, healthcheck.sh + tunnels.example.txt
 *
 !entrypoint.sh
+!healthcheck.sh
 !tunnels.example.txt

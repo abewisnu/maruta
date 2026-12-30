@@ -3,11 +3,14 @@ services:
     build: .
     container_name: tunnel-lb
     restart: unless-stopped
+    init: true
+    pids_limit: 256
     ports:
       - "127.0.0.1:18080:1080"
     environment:
       LOAD_BALANCE: ${LOAD_BALANCE:-roundrobin}
       FORCE_IPV4: ${FORCE_IPV4:-0}
+      IDLE_TIMEOUT: ${IDLE_TIMEOUT:-600}
     read_only: true
     cap_drop:
       - ALL
@@ -19,7 +22,7 @@ services:
       - ./tunnels.txt:/config/tunnels.txt:ro
       - known_hosts:/data/known_hosts
     healthcheck:
-      test: ["CMD-SHELL", "nc -z 127.0.0.1 1080 || exit 1"]
+      test: ["CMD", "/healthcheck.sh"]
       interval: 10s
       timeout: 3s
       retries: 3

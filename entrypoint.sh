@@ -4,6 +4,7 @@ set -eu
 CONFIG="/config/tunnels.txt"
 HAPROXY="/tmp/haproxy.cfg"
 HAPLOG="/tmp/haproxy.log"
+HAPSOCK="/tmp/haproxy.sock"
 KNOWN_DIR="${KNOWN_HOSTS_DIR:-/data/known_hosts}"
 LOG_MAX_BYTES=2097152   # rotate/truncate haproxy log at 2 MiB
 MAX_BACKOFF=60
@@ -20,6 +21,15 @@ IPFLAG=""
 if [ "${FORCE_IPV4:-0}" = "1" ]; then
   IPFLAG="-4"
 fi
+
+# IDLE_TIMEOUT: haproxy client/server idle timeout in seconds (default 600)
+IDLE_TIMEOUT="${IDLE_TIMEOUT:-600}"
+case "$IDLE_TIMEOUT" in
+  ''|*[!0-9]*)
+    echo "ERROR: IDLE_TIMEOUT must be a number of seconds (got '$IDLE_TIMEOUT')"
+    exit 1
+    ;;
+esac
 
 # LOAD_BALANCE: roundrobin (default) | failover (first tunnel wins, rest are standby)
 LOAD_BALANCE="${LOAD_BALANCE:-roundrobin}"
@@ -40,6 +50,7 @@ fi
 set -f   # no globbing while splitting tunnels.txt lines
 lineno=0
 i=0
+SEEN=""
 SERVERS=""
 while IFS= read -r line || [ -n "$line" ]; do
   lineno=$((lineno + 1))
@@ -62,6 +73,20 @@ while IFS= read -r line || [ -n "$line" ]; do
     ''|*[!0-9]*) say "skip invalid port: $port"; continue ;;
   esac
 
+  # one tunnel per host:user — skip duplicates
+  key="${host}:${user}"
+  case " ${SEEN} " in
+    *" $key "*)
+      say "skip duplicate tunnel ${user}@${host} (line ${lineno})"
+      continue
+      ;;
+  esac
+  SEEN=" ${SEEN} ${key} "
+
+  # known_hosts per host, not per slot: reordering tunnels.txt never
+  # mixes host keys, and a changed host key is one file to delete
+  kh="${KNOWN_DIR}/${host}.kh"
+
   lport=$((1081 + i))
   SERVER_LINE="  server t${i} 127.0.0.1:${lport} check inter 2s fall 2 rise 1"
   if [ -z "$SERVERS" ]; then
@@ -78,9 +103,10 @@ $SERVER_LINE"
     while true; do
       started=$(date +%s)
       say "tunnel t${i} starting: ${user}@${host}:${port} -> 127.0.0.1:${lport}"
-      SSHPASS="$pass" sshpass -e ssh $IPFLAG -q -N -D 127.0.0.1:${lport} \
+      # no -q: ssh errors (auth failure, refused) stay visible in docker logs
+      SSHPASS="$pass" sshpass -e ssh $IPFLAG -N -D 127.0.0.1:${lport} \
         -o StrictHostKeyChecking=accept-new \
-        -o UserKnownHostsFile="${KNOWN_DIR}/kh_${i}" \
+        -o UserKnownHostsFile="${kh}" \
         -o LogLevel=ERROR \
         -o ServerAliveInterval=15 \
         -o ServerAliveCountMax=2 \
@@ -116,14 +142,15 @@ cat > "$HAPROXY" <<EOF
 global
   maxconn 4096
   log stderr format raw local0
+  stats socket ${HAPSOCK} mode 600 level admin
 
 defaults
   mode tcp
   log global
   option tcplog
   timeout connect 3s
-  timeout client 300s
-  timeout server 300s
+  timeout client ${IDLE_TIMEOUT}s
+  timeout server ${IDLE_TIMEOUT}s
   retries 2
   option redispatch
   retry-on conn-failure
@@ -137,7 +164,7 @@ backend tunnels
 $SERVERS
 EOF
 
-say "starting haproxy on :1080 (balance=$BALANCE)"
+say "starting haproxy on :1080 (balance=$BALANCE, idle_timeout=${IDLE_TIMEOUT}s)"
 # haproxy closes its own stdio in foreground; log to a regular file and tail it
 : > "$HAPLOG"
 haproxy -db -f "$HAPROXY" >> "$HAPLOG" 2>&1 &
@@ -164,5 +191,7 @@ cleanup() {
   wait "$HAPID" 2>/dev/null || true
   exit 0
 }
-trap cleanup TERM INT
+# TERM/INT: stop (docker restart policy decides what happens next)
+# HUP: clean exit so `docker kill -s HUP` becomes "reload config and restart"
+trap cleanup TERM INT HUP
 wait "$HAPID"

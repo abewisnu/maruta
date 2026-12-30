@@ -3,6 +3,26 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.5.0] - 2026-12-31
+
+### Fixed
+- Healthcheck: `/healthcheck.sh` is healthy only when haproxy listens **and** at least one backend is `UP` (reads the haproxy stats socket; `socat` added to image). All-tunnels-down now reports `unhealthy`.
+- Haproxy idle timeout raised to 600s and made configurable via `IDLE_TIMEOUT`.
+- SSH tunnel errors no longer silenced (`-q` removed from `ssh`).
+- `known_hosts` stored per tunnel host (`<host>.kh`) instead of per slot index — reordering `tunnels.txt` no longer mixes host keys.
+- Duplicate `host:user` lines skipped at runtime and reported by `scripts/validate_tunnels.py`.
+- Single-file bind mount caveat documented; reload via `docker kill -s HUP` documented.
+- GitHub Actions pinned to commit SHAs in all workflows; publish workflow serialized with `concurrency:`.
+- `release.yml` extracts the matching CHANGELOG section into the release body.
+
+### Added
+- Trivy scans **both** `linux/amd64` and `linux/arm64` images before pushing to GHCR.
+- CI e2e covers failover, duplicate config, invalid config (non-zero exit), `FORCE_IPV4=1`; images pinned by digest; `timeout-minutes` on all jobs.
+- `docker-compose.yml`: `init: true`, `pids_limit: 256`, `IDLE_TIMEOUT` env passthrough.
+
+### Changed
+- `.dockerignore` allows `healthcheck.sh` into build context.
+
 ## [0.4.1] - 2026-12-31
 ### Fixed
 - `entrypoint.sh`: `cleanup()` no longer exits early under `set -eu` when reaping haproxy (`wait` now tolerates non-zero exit).

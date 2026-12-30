@@ -2,11 +2,16 @@ name: Build & Test
 
 on: [push, pull_request]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate example config
         run: python3 scripts/validate_tunnels.py tunnels.example.txt
@@ -14,17 +19,18 @@ jobs:
       - name: Syntax checks
         run: |
           sh -n entrypoint.sh
+          sh -n healthcheck.sh
           python3 -m py_compile scripts/validate_tunnels.py scripts/generate_haproxy.cfg.py
           python3 scripts/generate_haproxy.cfg.py tunnels.example.txt /tmp/haproxy.cfg
 
       - name: Shellcheck
-        run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable /mnt/entrypoint.sh
+        run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable /mnt/entrypoint.sh /mnt/healthcheck.sh
 
       - name: Build image
         run: docker compose build
 
       - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: maruta-tunnel-lb:latest
           severity: CRITICAL,HIGH
@@ -33,67 +39,149 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
         run: docker compose build
 
-      - name: End-to-end smoke test (2 dummy sshd + round-robin check)
+      - name: End-to-end smoke test (2 dummy sshd + round-robin)
         run: |
           set -euo pipefail
           NET=maruta-e2e
           docker network create $NET
 
-          # 1. two throwaway sshd servers with password auth
+          # two throwaway sshd servers with password auth
           for n in 0 1; do
             docker run -d --name sshd$n --network $NET \
               -e PASSWORD_ACCESS=true -e USER_NAME=test -e USER_PASSWORD=test \
-              -e TZ=UTC linuxserver/openssh-server:latest
+              -e TZ=UTC linuxserver/openssh-server@sha256:8dd932153acfe9701ede47c0ace689f1230494f891a12171be7ac88de77b5e4d
           done
-          sleep 5
-          # linuxserver's sshd config ships AllowTcpForwarding no — enable it (real path /config/sshd/sshd_config)
+          # wait for sshd to generate its config, then allow TCP forwarding
+          for i in $(seq 1 30); do
+            if docker exec sshd0 test -f /config/sshd/sshd_config 2>/dev/null; then break; fi
+            sleep 2
+          done
+
+          # enable AllowTcpForwarding on both backends
           for n in 0 1; do
             docker exec sshd$n sed -i 's/^AllowTcpForwarding no/AllowTcpForwarding yes/' /config/sshd/sshd_config
             docker restart sshd$n >/dev/null
           done
-          sleep 5
 
-          # 2. plain HTTP server to request through the SOCKS5 endpoint
-          docker run -d --name web --network $NET python:3-alpine \
-            python3 -m http.server 8000
+          # wait for both sshd backends to listen on 2222
+          for n in 0 1; do
+            for i in $(seq 1 30); do
+              docker run --rm --network $NET alpine:3 nc -z -w1 sshd$n 2222 2>/dev/null && break
+              sleep 2
+            done
+          done
 
-          # 3. maruta: one tunnel per sshd, config in the tmpfs /config
+          # plain HTTP server to request through the SOCKS5 endpoint
+          docker run -d --name web-e2e --network $NET python:3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b python3 -m http.server 8000
+
+          # maruta: one tunnel per sshd, config in tmpfs /config
           printf 'sshd0 2222 test test\nsshd1 2222 test test\n' > e2e_tunnels.txt
-          docker run -d --name maruta --network $NET --read-only --cap-drop ALL \
-            --security-opt no-new-privileges:true --tmpfs /tmp \
-            -p 127.0.0.1:18080:1080 \
-            -v "$PWD/e2e_tunnels.txt:/config/tunnels.txt:ro" \
-            maruta-tunnel-lb:latest
+          docker run -d --name maruta-scratch --network $NET --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --tmpfs /tmp -p 127.0.0.1:18080:1080 \
+            -v "$PWD/e2e_tunnels.txt:/config/tunnels.txt:ro" maruta-tunnel-lb:latest
 
-          # 4. wait for both tunnels to be UP (up to 90s)
+          # count UP backends straight from the haproxy stats socket
+          count_up() {
+            docker exec "$1" sh -c "printf 'show stat\n' | socat - UNIX-CONNECT:/tmp/haproxy.sock" 2>/dev/null \
+              | awk -F, '$1=="tunnels" && $2!="BACKEND" && $18=="UP"' | wc -l
+          }
+
+          # wait for both tunnels to be UP (retry on sshd race, up to 3 min)
           up=0
-          for i in $(seq 1 45); do
-            up=$(docker logs maruta 2>/dev/null | grep -c 'is UP' || true)
-            if [ "$up" -ge 2 ]; then break; fi
+          for i in $(seq 1 90); do
+            up=$(count_up maruta-scratch)
+            [ "$up" -ge 2 ] && break
             sleep 2
           done
           echo "tunnels UP: $up"
-          if [ "$up" -lt 2 ]; then
-            docker logs maruta
-            exit 1
-          fi
+          if [ "$up" -lt 2 ]; then docker logs maruta-scratch; exit 1; fi
 
-          # 5. both requests must succeed through the single endpoint
-          for i in 1 2; do
+          # smoke: requests through the single SOCKS5 endpoint must succeed
+          for i in 1 2 3 4; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
-              -x socks5h://127.0.0.1:18080 http://web:8000/)
+              -x socks5h://127.0.0.1:18080 http://web-e2e:8000/)
             echo "request $i -> HTTP $code"
             [ "$code" = "200" ]
           done
 
-          # 6. round-robin: both backends must have served at least one connection
-          used0=$(docker exec maruta grep -c 'socks_in tunnels/t0' /tmp/haproxy.log || true)
-          used1=$(docker exec maruta grep -c 'socks_in tunnels/t1' /tmp/haproxy.log || true)
+          # round-robin: both backends must have served at least one connection
+          used0=$(docker exec maruta-scratch grep -c 'tunnels/t0' /tmp/haproxy.log || true)
+          used1=$(docker exec maruta-scratch grep -c 'tunnels/t1' /tmp/haproxy.log || true)
           echo "t0 connections: $used0, t1 connections: $used1"
           [ "$used0" -ge 1 ] && [ "$used1" -ge 1 ]
+
+          # failover: t1 must never serve when t0 is primary
+          echo "--- failover test ---"
+          docker rm -f maruta-scratch >/dev/null
+          docker run -d --name maruta-fo --network $NET --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --tmpfs /tmp -e LOAD_BALANCE=failover \
+            -p 127.0.0.1:18085:1080 -v "$PWD/e2e_tunnels.txt:/config/tunnels.txt:ro" maruta-tunnel-lb:latest >/dev/null
+          for i in $(seq 1 90); do
+            up=$(count_up maruta-fo)
+            [ "$up" -ge 2 ] && break
+            sleep 2
+          done
+          [ "$up" -ge 2 ] || { docker logs maruta-fo; exit 1; }
+          for i in 1 2 3 4; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
+              -x socks5h://127.0.0.1:18085 http://web-e2e:8000/)
+            echo "failover request $i -> HTTP $code"
+            [ "$code" = "200" ]
+          done
+          used1_f=$(docker exec maruta-fo grep -c 'socks_in.*tunnels/t1' /tmp/haproxy.log || true)
+          echo "failover t1 connections: $used1_f (expect 0)"
+          [ "$used1_f" -eq 0 ]
+
+          # duplicate lines are skipped with a warning, first entry wins
+          printf 'sshd0 2222 test test\nsshd0 2222 test test\nsshd1 2222 test test\n' > e2e_dup.txt
+          docker run -d --name maruta-dup --network $NET --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --tmpfs /tmp -p 127.0.0.1:18086:1080 \
+            -v "$PWD/e2e_dup.txt:/config/tunnels.txt:ro" maruta-tunnel-lb:latest >/dev/null
+          for i in $(seq 1 60); do
+            up=$(count_up maruta-dup)
+            [ "$up" -ge 2 ] && break
+            sleep 2
+          done
+          docker logs maruta-dup 2>&1 | grep 'skip duplicate tunnel'
+          echo "dup config backends UP: $up (expect 2)"
+          [ "$up" -eq 2 ]
+          docker rm -f maruta-dup >/dev/null
+
+          # config with no valid tunnel must make the container exit non-zero
+          printf 'not-a-tunnel\n' > e2e_bad.txt
+          set +e
+          docker run --rm --name maruta-bad --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --tmpfs /tmp \
+            -v "$PWD/e2e_bad.txt:/config/tunnels.txt:ro" maruta-tunnel-lb:latest > /tmp/bad.log 2>&1
+          bad_rc=$?
+          set -e
+          echo "invalid-config exit code: $bad_rc (expect non-zero)"
+          [ "$bad_rc" -ne 0 ]
+          grep -q 'No valid tunnels configured' /tmp/bad.log
+
+          # FORCE_IPV4=1 -> every tunnel dials with ssh -4 and still serves
+          echo "--- force-ipv4 test ---"
+          docker run -d --name maruta-force --network $NET --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --tmpfs /tmp -e FORCE_IPV4=1 \
+            -p 127.0.0.1:18087:1080 -v "$PWD/e2e_tunnels.txt:/config/tunnels.txt:ro" maruta-tunnel-lb:latest >/dev/null
+          for i in $(seq 1 90); do
+            up=$(count_up maruta-force)
+            [ "$up" -ge 2 ] && break
+            sleep 2
+          done
+          for i in 1 2; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
+              -x socks5h://127.0.0.1:18087 http://web-e2e:8000/)
+            echo "force-ipv4 request $i -> HTTP $code"
+            [ "$code" = "200" ]
+          done
+
+          # cleanup maruta variants
+          docker rm -f maruta-fo maruta-scratch maruta-force >/dev/null

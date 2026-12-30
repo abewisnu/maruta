@@ -34,7 +34,13 @@ def load_lines(path):
                 bad.append(f"line {n}: empty field")
                 continue
             entries.append((n, host, port, user, pw))
-    return entries, bad
+    seen, dups = set(), []
+    for n, host, port, user, pw in entries:
+        key = (host, user)
+        if key in seen:
+            dups.append(f"line {n}: duplicate tunnel {user}@{host} (skipped at runtime)")
+        seen.add(key)
+    return entries, bad, dups
 
 
 def check_tcp(host, port, timeout=8):
@@ -74,9 +80,11 @@ def main():
     path = args[0]
     live = "--live" in args[1:]
 
-    entries, bad = load_lines(path)
+    entries, bad, dups = load_lines(path)
     for b in bad:
         print(f"FORMAT-FAIL {b}")
+    for d in dups:
+        print(f"WARN  {d}")
 
     dead = 0
     for n, host, port, user, pw in entries:

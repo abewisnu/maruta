@@ -107,6 +107,7 @@ cp .env.example .env
 |---|---|---|
 | `LOAD_BALANCE` | `roundrobin` | `roundrobin` = each request cycles through tunnels; `failover` = first tunnel is primary, others hot standby |
 | `FORCE_IPV4` | `0` | `1` = every tunnel uses `ssh -4` (IPv4 only) |
+| `IDLE_TIMEOUT` | `600` | Haproxy client/server idle timeout in seconds; idle SOCKS5 connections are closed after this long |
 
 Apply changes:
 ```sh
@@ -120,10 +121,14 @@ docker compose up -d --force-recreate tunnel-lb
 Add, edit, or remove lines in `tunnels.txt`, then reload:
 
 ```sh
-docker compose up -d --build --force-recreate tunnel-lb
+docker compose up -d --force-recreate tunnel-lb
+# or, for a quick reload with the same image:
+docker kill -s HUP tunnel-lb   # clean exit; restart policy brings it back with the new config
 ```
 
-`tunnels.txt` is read only at container start, so recreating is required.
+`tunnels.txt` is read only at container start, so a restart is required. Duplicate `host:user` lines are skipped with a `skip duplicate tunnel` warning (first entry wins).
+
+> ⚠️ `tunnels.txt` is bind-mounted as a single file. Editors that save via atomic replace (rename) leave the container reading the old inode — use `docker compose up -d --force-recreate` (or the HUP reload above) after editing to be safe.
 
 ## 🐳 Prebuilt image (GHCR)
 
@@ -176,7 +181,7 @@ maruta/
 └── README.md
 ```
 
-Tunnel respawn uses exponential backoff (3s → 60s cap) and resets after 30s of healthy uptime; `docker compose ps` reports `healthy` via the compose healthcheck.
+Tunnel respawn uses exponential backoff (3s → 60s cap) and resets after 30s of healthy uptime. The container healthcheck (`/healthcheck.sh`) is only `healthy` when haproxy listens **and** at least one tunnel backend is `UP` (queried over the haproxy stats socket) — a container with all tunnels down shows `unhealthy`.
 
 ## 🩺 Troubleshooting
 
