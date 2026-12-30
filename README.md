@@ -20,6 +20,10 @@
   Round-robin or failover balancing · health checks · auto-respawn · Docker-ready.
 </p>
 
+<p align="center">
+  <img src="docs/assets/topology.gif" alt="Animation: clients connect to haproxy :1080, which balances traffic across SSH tunnels t0-t3 to remote hosts; t2 goes down and traffic skips it automatically" width="1520">
+</p>
+
 ---
 
 ## ✨ What it does
