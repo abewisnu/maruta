@@ -69,8 +69,8 @@ python3 scripts/validate_tunnels.py tunnels.txt --live
 ```
 
 ## Config / files
-- `Dockerfile` – alpine:3.20 base, installs openssh-client sshpass ca-certificates haproxy; copies `entrypoint.sh`, `tunnels.txt`; ENTRYPOINT `/entrypoint.sh`.
-- `entrypoint.sh` – parses `tunnels.txt`, spawns `ssh -D` children, execs generated `haproxy` config.
+- `Dockerfile` – alpine:3.20 base, installs openssh-client sshpass ca-certificates haproxy; copies `entrypoint.sh`; ENTRYPOINT `/entrypoint.sh`. `tunnels.txt` is **mounted at runtime** (`./tunnels.txt:/config/tunnels.txt:ro`), never baked into the image.
+- `entrypoint.sh` – parses `tunnels.txt`, spawns `ssh -D` children, runs generated `haproxy` config with traffic logs piped to container stdout.
 - `docker-compose.yml` – service `tunnel-lb` (port `127.0.0.1:18080→1080/tcp`, read_only, cap_drop ALL, no-new-privileges, tmpfs /tmp).
 - `tunnels.txt` – tunnel list (secrets, **not** for commit).
 - `tunnels.example.txt` – sample tunnel list.
