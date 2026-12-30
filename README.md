@@ -32,6 +32,19 @@ curl -s --max-time 15 -x socks5h://127.0.0.1:18080 https://ifconfig.me
 
 Rotate exit IP: run `curl` multiple times — round-robin cycles through tunnels.
 
+## Prebuilt image (GHCR)
+Every push to `main` publishes an image to GitHub Container Registry:
+`ghcr.io/abewisnu/maruta:latest` (plus `:<full-sha>`).
+
+```sh
+docker pull ghcr.io/abewisnu/maruta:latest
+```
+To run from the published image instead of building locally, replace `build: .` in `docker-compose.yml` with:
+```yaml
+image: ghcr.io/abewisnu/maruta:latest
+```
+First publish: make the package public in the repo → Packages → `maruta` → Package settings → Change visibility.
+
 ## Connect it to a client / proxy pool
 Any SOCKS5 client or proxy pool can use the single endpoint:
 `socks5://127.0.0.1:18080`
