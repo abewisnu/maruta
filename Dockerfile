@@ -1,4 +1,4 @@
-FROM alpine:3.23
+FROM alpine:3.25
 RUN apk upgrade --no-cache \
     && apk add --no-cache openssh-client sshpass ca-certificates haproxy \
     && adduser -D -H -s /sbin/nologin maruta \
