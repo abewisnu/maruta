@@ -37,7 +37,7 @@
     <p class="kicker">02 / config</p>
     <h2>tunnels.txt</h2>
     <div class="split">
-      <ul class="list">
+      <ul class="list list-icons">
         <li>Four whitespace-separated fields: <code>HOST PORT USER PASS</code>.</li>
         <li>Blank lines and <code>#</code> comments ignored.</li>
         <li>Duplicate <code>host:user</code> skipped with a warning.</li>
@@ -45,7 +45,7 @@
         <li>Atomic-save editors leave the old inode mounted — recreate after editing.</li>
       </ul>
       <div class="codewrap">
-        <button class="copy" data-copy-target="tunnels-example" type="button">copy</button>
+        <button class="copy" data-copy-target="tunnels-example" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>copy</button>
         <pre class="term" id="tunnels-example"><span class="c"># HOST PORT USER PASS</span>
 tunnel-a.example.com 22 alice <strong>••••</strong>
 tunnel-b.example.com 22 bob   <strong>••••</strong>
@@ -60,7 +60,7 @@ tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
     <h2>Configuration</h2>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead>
+        <thead><tr><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg></span>Variable</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Default</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Effect</th></tr></thead>
         <tbody>
           <tr><td><code>LOAD_BALANCE</code></td><td><code>roundrobin</code></td><td><code>roundrobin</code> / <code>rr</code> cycles; <code>failover</code> / <code>primary</code> / <code>standby</code> / <code>fifo</code> = first primary</td></tr>
           <tr><td><code>FORCE_IPV4</code></td><td><code>0</code></td><td><code>1</code> adds <code>ssh -4</code> (dial side only; remote egress can still be IPv6)</td></tr>
