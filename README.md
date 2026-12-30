@@ -2,8 +2,6 @@
 
 Local SOCKS5 proxy: many SSH tunnels, one `ip:port` endpoint. Round-robin, auto-respawn, health-checked.
 
-Indonesia: baca [KETERANGAN.md](KETERANGAN.md) (bahasa Indonesia) atau lanjut bahasa Inggris di bawah.
-
 ## What it does
 
 - Reads `tunnels.txt` (one `HOST PORT USER PASS` per line).
@@ -59,7 +57,7 @@ The entrypoint reads `tunnels.txt` only at startup.
 | Script | Purpose |
 |---|---|
 | `scripts/validate_tunnels.py` | validate `tunnels.txt` format, optionally live check with `--live` |
-| `scripts/generate_haproxy.cfg.py` | generate `haproxy.cfg` from `tunnels.txt` (not needed — entrypoint does it) |
+| `scripts/generate_haproxy.cfg.py` | optional — generate a standalone `haproxy.cfg` from `tunnels.txt`; the entrypoint already generates its own config at startup |
 
 Example:
 
@@ -79,6 +77,8 @@ python3 scripts/validate_tunnels.py tunnels.txt --live
 | `tunnels.example.txt` | sample config |
 | `scripts/validate_tunnels.py` | format + liveness checker |
 | `scripts/generate_haproxy.cfg.py` | optional haproxy config generator |
+| `.github/workflows/ci.yml` | CI: validate example config + build image |
+| `LICENSE` | MIT |
 
 ## Hardening (optional)
 
