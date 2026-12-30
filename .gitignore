@@ -1,10 +1,23 @@
 # secrets
 tunnels.txt
+.env
+.env.*
 *.env
 
 # runtime / generated
 haproxy.cfg
 *.log
+*.pid
+*.swp
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 
 # os / editor
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
