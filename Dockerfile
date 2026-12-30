@@ -1,5 +1,6 @@
-FROM alpine:3.20
-RUN apk add --no-cache openssh-client sshpass ca-certificates haproxy \
+FROM alpine:3.23
+RUN apk upgrade --no-cache \
+    && apk add --no-cache openssh-client sshpass ca-certificates haproxy \
     && adduser -D -H -s /sbin/nologin maruta \
     && mkdir -p /data/known_hosts /config \
     && chown -R maruta:maruta /data
