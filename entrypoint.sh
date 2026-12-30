@@ -4,6 +4,8 @@ set -e
 CONFIG="/config/tunnels.txt"
 HAPROXY="/tmp/haproxy.cfg"
 
+say() { echo "$(date '+%Y-%m-%d %H:%M:%S') [maruta] $*"; }
+
 if [ ! -f "$CONFIG" ]; then
   echo "ERROR: $CONFIG not found"
   exit 1
@@ -52,6 +54,7 @@ $SERVER_LINE"
 
   (
     while true; do
+      say "tunnel t${i} starting: ${user}@${host}:${port} -> 127.0.0.1:${lport}"
       sshpass -p "$pass" ssh $IPFLAG -q -N -D 127.0.0.1:${lport} \
         -o StrictHostKeyChecking=accept-new \
         -o UserKnownHostsFile=/tmp/kh_${i} \
@@ -62,6 +65,7 @@ $SERVER_LINE"
         -o PreferredAuthentications=password \
         -o PubkeyAuthentication=no \
         -p "$port" "$user@$host" || true
+      say "tunnel t${i} closed, respawn in 3s"
       sleep 3
     done
   ) &
@@ -76,6 +80,7 @@ fi
 cat > "$HAPROXY" <<EOF
 global
   maxconn 4096
+  log stdout format raw local0
 
 defaults
   mode tcp
@@ -97,4 +102,5 @@ backend tunnels
 $SERVERS
 EOF
 
+say "starting haproxy on :1080 (balance=$BALANCE)"
 exec haproxy -db -f "$HAPROXY" -q
