@@ -52,6 +52,9 @@ while IFS= read -r line || [ -n "$line" ]; do
     say "skip invalid line (need HOST PORT USER PASS): $*"
     continue
   fi
+  if [ "$#" -gt 4 ]; then
+    say "warning: line $i has extra fields (passwords cannot contain spaces); using first 4"
+  fi
   host=$1; port=$2; user=$3; pass=$4
   case "$port" in
     ''|*[!0-9]*) say "skip invalid port: $port"; continue ;;
@@ -97,6 +100,7 @@ $SERVER_LINE"
       fi
     done
   ) &
+  TUNNEL_PIDS="${TUNNEL_PIDS:-} $!"
   i=$((i + 1))
 done < "$CONFIG"
 
@@ -149,5 +153,13 @@ TAILPID=$!
 ) &
 ROTATEPID=$!
 
-trap 'kill -TERM "$HAPID" "$TAILPID" "$ROTATEPID" 2>/dev/null; wait "$HAPID" 2>/dev/null; exit 0' TERM INT
+cleanup() {
+  # stop the log rotator first so it cannot truncate a file we are still writing
+  kill -TERM "$ROTATEPID" 2>/dev/null
+  kill -TERM "$HAPID" "$TAILPID" 2>/dev/null
+  for p in $TUNNEL_PIDS; do kill -TERM "$p" 2>/dev/null; done
+  wait "$HAPID" 2>/dev/null
+  exit 0
+}
+trap cleanup TERM INT
 wait "$HAPID"

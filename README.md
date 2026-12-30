@@ -23,7 +23,7 @@
 
 ## ✨ What it does
 
-- 📝 Reads `tunnels.txt` — one `HOST PORT USER PASS` per line.
+- 📝 Reads `tunnels.txt` — one `HOST PORT USER PASS` per line (space-separated; passwords cannot contain spaces).
 - 🔐 Opens one SSH dynamic forward (`ssh -D`) per line on `127.0.0.1:1081+i`.
 - ⚖️ haproxy (tcp mode) balances them on `:1080`, published as `127.0.0.1:18080`.
 - 🔁 Balancing mode selectable via `.env`: `roundrobin` (default) or `failover`.
@@ -126,7 +126,7 @@ docker compose up -d --build --force-recreate tunnel-lb
 
 ## 🐳 Prebuilt image (GHCR)
 
-Every push to `main` publishes `ghcr.io/abewisnu/maruta:latest` (plus `:<full-sha>`).
+Every push to `main` publishes `ghcr.io/abewisnu/maruta:latest` and `:<full-sha>`; every `v*` tag publishes `:vX.Y.Z` (e.g. `ghcr.io/abewisnu/maruta:v0.1.0`). Images are built multi-arch (`linux/amd64`, `linux/arm64`) and Trivy-scanned for CRITICAL/HIGH before the publish completes.
 
 ```sh
 docker pull ghcr.io/abewisnu/maruta:latest

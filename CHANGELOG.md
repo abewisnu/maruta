@@ -18,6 +18,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - CI: config validation + image build (GHCR publish, Trivy scan).
 - Compose healthcheck (`nc -z 127.0.0.1 1080`) and bounded Docker log rotation.
 
+### [0.2.0] - 2026-12-30
+
+### Changed
+- `docker-publish.yml` now also triggers on `v*` tags and builds multi-arch (`linux/amd64`, `linux/arm64`).
+- GHCR publish pipeline now Trivy-scans the published image by digest before the job exits.
+- `entrypoint.sh`: warns on lines with more than 4 fields; SIGTERM now also stops tunnel and rotator subshells.
+
 ### Security
 - `tunnels.txt` mounted read-only at runtime, never baked into the image.
 - Passwords passed via `SSHPASS` env (`sshpass -e`), not visible on the command line.
