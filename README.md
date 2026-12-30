@@ -15,6 +15,17 @@
 </p>
 
 <p align="center">
+  <a href="https://trendshift.io/repositories/439725">
+    <img
+      src="https://trendshift.io/api/badge/repositories/439725"
+      alt="Project on Trendshift"
+      width="250"
+      height="55"
+    />
+  </a>
+</p>
+
+<p align="center">
   <strong>One local SOCKS5 endpoint in front of many SSH tunnels.</strong><br>
   Round-robin or failover balancing · health checks · auto-respawn · Docker-ready.
 </p>
