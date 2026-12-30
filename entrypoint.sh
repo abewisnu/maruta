@@ -161,7 +161,7 @@ cleanup() {
   kill -TERM "$ROTATEPID" 2>/dev/null
   kill -TERM "$HAPID" "$TAILPID" 2>/dev/null
   for p in $TUNNEL_PIDS; do kill -TERM "$p" 2>/dev/null; done
-  wait "$HAPID" 2>/dev/null
+  wait "$HAPID" 2>/dev/null || true
   exit 0
 }
 trap cleanup TERM INT

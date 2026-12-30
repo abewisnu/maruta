@@ -31,5 +31,62 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
 
-      # End-to-end test requires real credentials in tunnels.txt.
-      # Run it locally: docker compose up -d --build && curl -x socks5h://127.0.0.1:18080 https://ifconfig.me
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker compose build
+
+      - name: End-to-end smoke test (2 dummy sshd + round-robin check)
+        run: |
+          set -euo pipefail
+          NET=maruta-e2e
+          docker network create $NET
+
+          # 1. two throwaway sshd servers with password auth
+          for n in 0 1; do
+            docker run -d --name sshd$n --network $NET \
+              -e PASSWORD_ACCESS=true -e USER_NAME=test -e USER_PASSWORD=test \
+              -e TZ=UTC linuxserver/openssh-server:latest
+          done
+
+          # 2. plain HTTP server to request through the SOCKS5 endpoint
+          docker run -d --name web --network $NET python:3-alpine \
+            python3 -m http.server 8000
+
+          # 3. maruta: one tunnel per sshd, config in the tmpfs /config
+          printf 'sshd0 22 test test\nsshd1 22 test test\n' > e2e_tunnels.txt
+          docker run -d --name maruta --network $NET --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --tmpfs /tmp \
+            -p 127.0.0.1:18080:1080 \
+            -v "$PWD/e2e_tunnels.txt:/config/tunnels.txt:ro" \
+            maruta-tunnel-lb:latest
+
+          # 4. wait for both tunnels to be UP (up to 90s)
+          up=0
+          for i in $(seq 1 45); do
+            up=$(docker logs maruta 2>/dev/null | grep -c 'is UP' || true)
+            if [ "$up" -ge 2 ]; then break; fi
+            sleep 2
+          done
+          echo "tunnels UP: $up"
+          if [ "$up" -lt 2 ]; then
+            docker logs maruta
+            exit 1
+          fi
+
+          # 5. both requests must succeed through the single endpoint
+          for i in 1 2; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+              -x socks5h://127.0.0.1:18080 http://web:8000/)
+            echo "request $i -> HTTP $code"
+            [ "$code" = "200" ]
+          done
+
+          # 6. round-robin: both backends must have served at least one connection
+          used0=$(docker exec maruta grep -c 'socks_in tunnels/t0' /tmp/haproxy.log || true)
+          used1=$(docker exec maruta grep -c 'socks_in tunnels/t1' /tmp/haproxy.log || true)
+          echo "t0 connections: $used0, t1 connections: $used1"
+          [ "$used0" -ge 1 ] && [ "$used1" -ge 1 ]
