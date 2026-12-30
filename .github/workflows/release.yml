@@ -18,7 +18,7 @@ jobs:
         run: |
           ver="${GITHUB_REF_NAME#v}"
           awk -v v="$ver" '
-            $0 == "## [" v "]" { print; found=1; next }
+            index($0, "## [" v "]") == 1 { print; found=1; next }
             found && /^## \[/ { exit }
             found { print }
           ' CHANGELOG.md > release_body.md
