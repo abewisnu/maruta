@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>maruta — one SOCKS5 endpoint, many SSH tunnels</title>
+<title>Home — maruta</title>
 <meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin or failover, health checks, auto-respawn, Docker-ready. MIT.">
 <meta name="theme-color" content="#050607">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
@@ -16,170 +16,55 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#top" aria-label="maruta home">
+    <a class="brand" href="index.html" aria-label="maruta home">
       <img src="assets/maruta-32.png" width="24" height="24" alt="">
       <span>maruta<span class="dot">_</span></span>
     </a>
-    <nav class="nav" id="nav" aria-label="main">
-      <a href="#how">how</a>
-      <a href="#config">config</a>
-      <a href="#quick">quick start</a>
-      <a href="#env">env</a>
-      <a href="#trouble">trouble</a>
-      <a href="#links">links</a>
+        <nav class="nav" id="nav" aria-label="main">
+      <a href="index.html">home</a>
+      <a href="how-it-works.html">how</a>
+      <a href="quickstart.html">quick start</a>
+      <a href="configuration.html">config</a>
+      <a href="troubleshooting.html">troubleshooting</a>
+      <a href="links.html">links</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
   </div>
 </header>
 
 <main id="main">
-
 <section class="hero" id="top">
   <div class="wrap">
     <p class="kicker">v0.5.0 · local · single host · MIT</p>
     <h1>One SOCKS5 endpoint.<br>Many SSH tunnels.</h1>
     <p class="lede">Keeps N <code>ssh -D</code> tunnels alive and exposes one SOCKS5 port in front of them. Round-robin or failover, health checks, exponential backoff.</p>
     <div class="actions">
-      <a class="btn" href="#quick">quick start</a>
+      <a class="btn" href="quickstart.html">quick start</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta">github</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta/wiki">wiki</a>
     </div>
     <pre class="term" id="hero-term" aria-label="example terminal session"></pre>
   </div>
 </section>
-
-<section class="section" id="how">
+<section class="section" id="why">
   <div class="wrap">
-    <p class="kicker">01 / how it works</p>
-    <h2>How it works</h2>
+    <p class="kicker">why maruta</p>
+    <h2>One endpoint. Fewer moving parts.</h2>
     <div class="rows">
-      <div class="row">
-        <span class="tag">tunnels</span>
-        <p>One line in <code>tunnels.txt</code> = one <code>ssh -N -D 127.0.0.1:1081+i</code> loop. Format <code>HOST PORT USER PASS</code>; duplicates skipped.</p>
-      </div>
-      <div class="row">
-        <span class="tag">balance</span>
-        <p><code>roundrobin</code> cycles new connections through <code>UP</code> backends. <code>failover</code> keeps the first tunnel primary, others hot standby.</p>
-      </div>
-      <div class="row">
-        <span class="tag">health</span>
-        <p>TCP check per local SOCKS listener: <code>inter 2s fall 2 rise 1</code>. Container is <code>healthy</code> only if haproxy listens and ≥1 backend is UP.</p>
-      </div>
-      <div class="row">
-        <span class="tag">respawn</span>
-        <p>Each tunnel loop restarts ssh with backoff <code>3s → 6s → … → 60s</code>; resets after 30s of uptime. <code>docker kill -s HUP tunnel-lb</code> reloads config.</p>
-      </div>
+      <div class="row"><span class="tag">single port</span><p>Point every client at one local SOCKS5 endpoint instead of configuring each tunnel separately.</p></div>
+      <div class="row"><span class="tag">auto balance</span><p>Round-robin or failover across all tunnels. Dead tunnels drop out of rotation automatically.</p></div>
+      <div class="row"><span class="tag">self-healing</span><p>Each tunnel respawns with exponential backoff and recovers without manual intervention.</p></div>
+      <div class="row"><span class="tag">exit IP rotate</span><p>New connections rotate across healthy tunnels — useful for avoiding per-IP limits.</p></div>
+      <div class="row"><span class="tag">docker ready</span><p>Small Alpine image, non-root, multi-arch (amd64 + arm64), GHCR published.</p></div>
+    </div>
+    <div class="links" style="margin-top:1rem">
+      <a href="how-it-works.html">how it works →</a>
+      <a href="quickstart.html">quick start →</a>
+      <a href="configuration.html">configuration →</a>
+      <a href="troubleshooting.html">troubleshooting →</a>
     </div>
   </div>
 </section>
-
-<section class="section" id="config">
-  <div class="wrap">
-    <p class="kicker">02 / config</p>
-    <h2>tunnels.txt</h2>
-    <div class="split">
-      <ul class="list">
-        <li>Four whitespace-separated fields: <code>HOST PORT USER PASS</code>.</li>
-        <li>Blank lines and <code>#</code> comments ignored.</li>
-        <li>Duplicate <code>host:user</code> skipped with a warning.</li>
-        <li>Reload: <code>docker kill -s HUP tunnel-lb</code>, or recreate the container.</li>
-        <li>Atomic-save editors leave the old inode mounted — recreate after editing.</li>
-      </ul>
-      <div class="codewrap">
-        <button class="copy" data-copy-target="tunnels-example" type="button">copy</button>
-        <pre class="term" id="tunnels-example"><span class="c"># HOST PORT USER PASS</span>
-tunnel-a.example.com 22 alice <strong>••••</strong>
-tunnel-b.example.com 22 bob   <strong>••••</strong>
-tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="quick">
-  <div class="wrap">
-    <p class="kicker">03 / quick start</p>
-    <h2>Run it</h2>
-    <div class="split">
-      <ol class="steps">
-        <li><span>1</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code>, fill hosts.</li>
-        <li><span>2</span> tune <code>.env</code> if needed.</li>
-        <li><span>3</span> <code>docker compose up -d --build</code></li>
-        <li><span>4</span> point clients at <code>socks5h://127.0.0.1:18080</code>.</li>
-      </ol>
-      <div class="code">
-        <div class="tabs" role="tablist" aria-label="run mode">
-          <button class="tab" role="tab" aria-selected="true" data-pane="pane-docker">compose</button>
-          <button class="tab" role="tab" aria-selected="false" data-pane="pane-pull">ghcr</button>
-          <button class="copy" data-copy-target="pane-docker" type="button">copy</button>
-        </div>
-        <div class="panes">
-          <pre class="pane" id="pane-docker"><code>docker compose up -d --build
-<span class="c"># host: 127.0.0.1:18080 · container: host.docker.internal:18080</span>
-curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me</code></pre>
-          <pre class="pane" id="pane-pull" hidden><code>docker pull ghcr.io/abewisnu/maruta:latest
-docker run -d --name tunnel-lb \
-  -p 127.0.0.1:18080:1080 \
-  -v "$PWD/tunnels.txt:/config/tunnels.txt:ro" \
-  ghcr.io/abewisnu/maruta:latest</code></pre>
-        </div>
-      </div>
-    </div>
-    <p class="note">Use <code>socks5h://</code> so DNS goes through the tunnel. On Linux add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code> for container-to-host access.</p>
-  </div>
-</section>
-
-<section class="section" id="env">
-  <div class="wrap">
-    <p class="kicker">04 / env</p>
-    <h2>Configuration</h2>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead>
-        <tbody>
-          <tr><td><code>LOAD_BALANCE</code></td><td><code>roundrobin</code></td><td><code>roundrobin</code> / <code>rr</code> cycles; <code>failover</code> / <code>primary</code> / <code>standby</code> / <code>fifo</code> = first primary</td></tr>
-          <tr><td><code>FORCE_IPV4</code></td><td><code>0</code></td><td><code>1</code> adds <code>ssh -4</code> (dial side only; remote egress can still be IPv6)</td></tr>
-          <tr><td><code>IDLE_TIMEOUT</code></td><td><code>600</code></td><td>Haproxy idle timeout in seconds</td></tr>
-          <tr><td><code>KNOWN_HOSTS_DIR</code></td><td><code>/data/known_hosts</code></td><td>Per-host known_hosts files (<code>&lt;host&gt;.kh</code>), fallback <code>/tmp</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="trouble">
-  <div class="wrap">
-    <p class="kicker">05 / ops</p>
-    <h2>Troubleshooting</h2>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
-        <tbody>
-          <tr><td><code>No tunnels configured</code></td><td>Each line needs <code>HOST PORT USER PASS</code>.</td></tr>
-          <tr><td>No traffic in logs</td><td>Set <code>LOAD_BALANCE=roundrobin</code>, recreate, watch logs.</td></tr>
-          <tr><td>Exit IP still IPv6</td><td><code>FORCE_IPV4=1</code> forces the dial; remote host may egress IPv6.</td></tr>
-          <tr><td>Tunnel loops <code>respawn</code></td><td><code>python3 scripts/validate_tunnels.py tunnels.txt --live</code></td></tr>
-          <tr><td>Container unhealthy</td><td><code>docker exec tunnel-lb /healthcheck.sh; echo rc=$?</code></td></tr>
-          <tr><td><code>host.docker.internal</code> unresolved</td><td>Linux: add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code>.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="links">
-  <div class="wrap">
-    <p class="kicker">06 / links</p>
-    <h2>Links</h2>
-    <div class="links">
-      <a href="https://github.com/abewisnu/maruta">github ↗</a>
-      <a href="https://github.com/abewisnu/maruta/wiki">wiki ↗</a>
-      <a href="https://github.com/abewisnu/maruta/pkgs/container/maruta">ghcr image ↗</a>
-    </div>
-    <p class="note">MIT. <code>tunnels.txt</code> and <code>.env</code> are git-ignored — never commit real credentials.</p>
-  </div>
-</section>
-
 </main>
 
 <footer class="foot">

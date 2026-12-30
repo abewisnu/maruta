@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting — maruta</title>
+<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin or failover, health checks, auto-respawn, Docker-ready. MIT.">
+<meta name="theme-color" content="#050607">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
+<link rel="apple-touch-icon" href="assets/maruta-1024.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" aria-label="maruta home">
+      <img src="assets/maruta-32.png" width="24" height="24" alt="">
+      <span>maruta<span class="dot">_</span></span>
+    </a>
+        <nav class="nav" id="nav" aria-label="main">
+      <a href="index.html">home</a>
+      <a href="how-it-works.html">how</a>
+      <a href="quickstart.html">quick start</a>
+      <a href="configuration.html">config</a>
+      <a href="troubleshooting.html">troubleshooting</a>
+      <a href="links.html">links</a>
+    </nav>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="section" id="trouble">
+  <div class="wrap">
+    <p class="kicker">05 / ops</p>
+    <h2>Troubleshooting</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>No tunnels configured</code></td><td>Each line needs <code>HOST PORT USER PASS</code>.</td></tr>
+          <tr><td>No traffic in logs</td><td>Set <code>LOAD_BALANCE=roundrobin</code>, recreate, watch logs.</td></tr>
+          <tr><td>Exit IP still IPv6</td><td><code>FORCE_IPV4=1</code> forces the dial; remote host may egress IPv6.</td></tr>
+          <tr><td>Tunnel loops <code>respawn</code></td><td><code>python3 scripts/validate_tunnels.py tunnels.txt --live</code></td></tr>
+          <tr><td>Container unhealthy</td><td><code>docker exec tunnel-lb /healthcheck.sh; echo rc=$?</code></td></tr>
+          <tr><td><code>host.docker.internal</code> unresolved</td><td>Linux: add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>maruta · one endpoint, many tunnels</span>
+    <span class="dim">v0.5.0 · <span id="year"></span></span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
