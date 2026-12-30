@@ -2,6 +2,7 @@
 tunnels.txt
 .env
 .env.*
+!.env.example
 *.env
 
 # runtime / generated

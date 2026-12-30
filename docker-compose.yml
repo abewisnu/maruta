@@ -5,6 +5,9 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:18080:1080"
+    environment:
+      LOAD_BALANCE: ${LOAD_BALANCE:-roundrobin}
+      FORCE_IPV4: ${FORCE_IPV4:-0}
     read_only: true
     cap_drop:
       - ALL

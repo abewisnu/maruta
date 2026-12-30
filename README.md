@@ -1,13 +1,14 @@
 # maruta
 
-Local SOCKS5 proxy: many SSH tunnels, one `ip:port` endpoint. Round-robin, auto-respawn, health-checked.
+Local SOCKS5 proxy: many SSH tunnels, one `ip:port` endpoint. Round-robin or failover balancing, auto-respawn, health-checked.
 
 ## What it does
 
 - Reads `tunnels.txt` (one `HOST PORT USER PASS` per line).
 - Opens one SSH dynamic forward (`ssh -D`) per line on `127.0.0.1:1081+i`.
 - haproxy (tcp mode) load-balances them on `:1080`, published as `127.0.0.1:18080`.
-- Dead tunnels are skipped automatically (health check every 5s).
+- Balancing mode is selectable via `.env`: `roundrobin` (default) or `failover`.
+- Dead tunnels are skipped automatically (health check every 2s, `fall 2 rise 1`).
 
 ```
 client ──socks5──> 127.0.0.1:18080 ──> haproxy :1080 ──> 127.0.0.1:1081 (ssh-D host1)
@@ -52,6 +53,19 @@ docker compose up -d --build --force-recreate tunnel-lb
 
 The entrypoint reads `tunnels.txt` only at startup.
 
+## Configuration (`.env`)
+
+```sh
+cp .env.example .env
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `LOAD_BALANCE` | `roundrobin` | `roundrobin` = each request cycles through tunnels; `failover` = first tunnel is primary, others hot standby |
+| `FORCE_IPV4` | `0` | `1` = every tunnel uses `ssh -4` (IPv4 only) |
+
+Changing `.env` requires `docker compose up -d --force-recreate tunnel-lb` to take effect.
+
 ## Scripts
 
 | Script | Purpose |
@@ -74,7 +88,9 @@ python3 scripts/validate_tunnels.py tunnels.txt --live
 | `entrypoint.sh` | parse tunnels.txt, spawn ssh -D children, exec haproxy |
 | `docker-compose.yml` | service definition |
 | `tunnels.txt` | tunnel list (secrets, not for commit) |
-| `tunnels.example.txt` | sample config |
+| `tunnels.example.txt` | sample tunnel list |
+| `.env` | local runtime config (git-ignored) |
+| `.env.example` | sample runtime config (`LOAD_BALANCE`, `FORCE_IPV4`) |
 | `scripts/validate_tunnels.py` | format + liveness checker |
 | `scripts/generate_haproxy.cfg.py` | optional haproxy config generator |
 | `.github/workflows/ci.yml` | CI: validate example config + build image |
