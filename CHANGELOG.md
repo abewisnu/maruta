@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.4.1] - 2026-12-31
+### Fixed
+- `entrypoint.sh`: `cleanup()` no longer exits early under `set -eu` when reaping haproxy (`wait` now tolerates non-zero exit).
+
+### Added
+- CI: end-to-end smoke test — two throwaway `sshd` backends + round-robin assertion through the single SOCKS5 endpoint.
+- `release.yml`: GitHub Release auto-created from `v*` tags with generated release notes.
+
 ## [0.4.0] - 2026-12-30
 
 ### Changed

@@ -22,3 +22,6 @@ venv/
 Thumbs.db
 .idea/
 .vscode/
+
+# local scratch test (NOT committed)
+e2e_tunnels.txt
