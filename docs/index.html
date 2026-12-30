@@ -17,11 +17,11 @@
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="#top" aria-label="maruta home">
-      <img src="assets/maruta-32.png" width="28" height="28" alt="">
+      <img src="assets/maruta-32.png" width="24" height="24" alt="">
       <span>maruta<span class="dot">_</span></span>
     </a>
     <nav class="nav" id="nav" aria-label="main">
-      <a href="#how">how it works</a>
+      <a href="#how">how</a>
       <a href="#config">config</a>
       <a href="#quick">quick start</a>
       <a href="#env">env</a>
@@ -37,20 +37,14 @@
 <section class="hero" id="top">
   <div class="wrap">
     <p class="kicker">v0.5.0 · local · single host · MIT</p>
-    <h1>One SOCKS5 endpoint.<br>Many SSH tunnels.<br><span class="cursor" aria-hidden="true"></span></h1>
-    <p class="lede">maruta sits on your machine, keeps N SSH <code>ssh -D</code> tunnels alive, and exposes one SOCKS5 port in front of them. Round-robin or failover, health checks per tunnel, exponential backoff when one dies.</p>
+    <h1>One SOCKS5 endpoint.<br>Many SSH tunnels.</h1>
+    <p class="lede">Keeps N <code>ssh -D</code> tunnels alive and exposes one SOCKS5 port in front of them. Round-robin or failover, health checks, exponential backoff.</p>
     <div class="actions">
       <a class="btn" href="#quick">quick start</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta">github</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta/wiki">wiki</a>
     </div>
     <pre class="term" id="hero-term" aria-label="example terminal session"></pre>
-    <ul class="chips" aria-label="highlights">
-      <li>6 tunnels → 5 exit IPs, rotating</li>
-      <li>healthy only if ≥1 backend UP</li>
-      <li>failover mode included</li>
-      <li>multi-arch + Trivy before push</li>
-    </ul>
   </div>
 </section>
 
@@ -58,37 +52,23 @@
   <div class="wrap">
     <p class="kicker">01 / how it works</p>
     <h2>How it works</h2>
-    <div class="grid">
-      <article class="card" data-reveal>
-        <span class="num">1</span>
-        <h3>One line, one tunnel</h3>
-        <p>Every non-comment line in <code>tunnels.txt</code> is <code>HOST PORT USER PASS</code>. entrypoint starts an <code>ssh -N -D 127.0.0.1:1081+i</code> child loop per line. Duplicate <code>host:user</code> entries are skipped with a warning.</p>
-      </article>
-      <article class="card" data-reveal>
-        <span class="num">2</span>
-        <h3>Health checks</h3>
-        <p>Haproxy checks each local SOCKS listener over TCP: <code>inter 2s fall 2 rise 1</code>. A tunnel is <code>UP</code> only when its listener accepts connections; when it dies, the backend goes <code>DOWN</code> after 2 failed checks.</p>
-      </article>
-      <article class="card" data-reveal>
-        <span class="num">3</span>
-        <h3>Balancing</h3>
-        <p><code>LOAD_BALANCE=roundrobin</code> cycles new connections through UP backends in order. <code>failover</code> uses the first tunnel as primary and the rest as hot standby — new connections move to a standby when primary drops.</p>
-      </article>
-      <article class="card" data-reveal>
-        <span class="num">4</span>
-        <h3>Respawn with backoff</h3>
-        <p>Each tunnel loop restarts ssh with exponential backoff: <code>3s → 6s → 12s … capped at 60s</code>. Backoff resets to 3s once a tunnel stays up 30s, so a healthy tunnel doesn’t stay throttled.</p>
-      </article>
-      <article class="card" data-reveal>
-        <span class="num">5</span>
-        <h3>One endpoint</h3>
-        <p>Clients talk to a single SOCKS5 port (default <code>1080</code> in the container, published as <code>18080</code> on 127.0.0.1). No client config changes per tunnel, no sticky sessions — exit IP changes per connection by design.</p>
-      </article>
-      <article class="card" data-reveal>
-        <span class="num">6</span>
-        <h3>Health + reload</h3>
-        <p>The container is <code>healthy</code> only when haproxy listens <em>and</em> at least one backend is UP, read via the haproxy stats socket. <code>docker kill -s HUP tunnel-lb</code> cleanly restarts with the new <code>tunnels.txt</code>.</p>
-      </article>
+    <div class="rows">
+      <div class="row">
+        <span class="tag">tunnels</span>
+        <p>One line in <code>tunnels.txt</code> = one <code>ssh -N -D 127.0.0.1:1081+i</code> loop. Format <code>HOST PORT USER PASS</code>; duplicates skipped.</p>
+      </div>
+      <div class="row">
+        <span class="tag">balance</span>
+        <p><code>roundrobin</code> cycles new connections through <code>UP</code> backends. <code>failover</code> keeps the first tunnel primary, others hot standby.</p>
+      </div>
+      <div class="row">
+        <span class="tag">health</span>
+        <p>TCP check per local SOCKS listener: <code>inter 2s fall 2 rise 1</code>. Container is <code>healthy</code> only if haproxy listens and ≥1 backend is UP.</p>
+      </div>
+      <div class="row">
+        <span class="tag">respawn</span>
+        <p>Each tunnel loop restarts ssh with backoff <code>3s → 6s → … → 60s</code>; resets after 30s of uptime. <code>docker kill -s HUP tunnel-lb</code> reloads config.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -98,15 +78,13 @@
     <p class="kicker">02 / config</p>
     <h2>tunnels.txt</h2>
     <div class="split">
-      <div>
-        <p>Format is four whitespace-separated fields per line. Port is validated as digits; lines with extra fields warn but use the first four (passwords cannot contain spaces). Blank lines and <code>#</code> comments are ignored.</p>
-        <ul class="list">
-          <li><code>failover</code> — first tunnel primary, others standby.</li>
-          <li>Reload: <code>docker kill -s HUP tunnel-lb</code>, or recreate the container.</li>
-          <li>Single-file bind mount caveat: editors that rename (atomic save) leave the container on the old inode — recreate after editing.</li>
-          <li>Duplicate <code>host:user</code> lines are skipped at runtime and reported by the validator.</li>
-        </ul>
-      </div>
+      <ul class="list">
+        <li>Four whitespace-separated fields: <code>HOST PORT USER PASS</code>.</li>
+        <li>Blank lines and <code>#</code> comments ignored.</li>
+        <li>Duplicate <code>host:user</code> skipped with a warning.</li>
+        <li>Reload: <code>docker kill -s HUP tunnel-lb</code>, or recreate the container.</li>
+        <li>Atomic-save editors leave the old inode mounted — recreate after editing.</li>
+      </ul>
       <div class="codewrap">
         <button class="copy" data-copy-target="tunnels-example" type="button">copy</button>
         <pre class="term" id="tunnels-example"><span class="c"># HOST PORT USER PASS</span>
@@ -122,26 +100,23 @@ tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
   <div class="wrap">
     <p class="kicker">03 / quick start</p>
     <h2>Run it</h2>
-    <div class="split quick-layout">
-      <div>
-        <ol class="steps">
-          <li><span>1</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code> and fill in real hosts.</li>
-          <li><span>2</span> tune <code>.env</code> (<code>LOAD_BALANCE</code>, <code>FORCE_IPV4</code>, <code>IDLE_TIMEOUT</code>).</li>
-          <li><span>3</span> <code>docker compose up -d --build</code></li>
-          <li><span>4</span> point clients at <code>socks5h://127.0.0.1:18080</code>.</li>
-        </ol>
-        <p class="note">DNS: use <code>socks5h://</code> so hostname resolution happens through the tunnel. Plain <code>socks5://</code> resolves DNS locally and can leak lookups. From a container, reach the host via <code>host.docker.internal</code> (on Linux add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code>).</p>
-      </div>
+    <div class="split">
+      <ol class="steps">
+        <li><span>1</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code>, fill hosts.</li>
+        <li><span>2</span> tune <code>.env</code> if needed.</li>
+        <li><span>3</span> <code>docker compose up -d --build</code></li>
+        <li><span>4</span> point clients at <code>socks5h://127.0.0.1:18080</code>.</li>
+      </ol>
       <div class="code">
         <div class="tabs" role="tablist" aria-label="run mode">
-          <button class="tab" role="tab" aria-selected="true" data-pane="pane-docker">docker compose</button>
-          <button class="tab" role="tab" aria-selected="false" data-pane="pane-pull">ghcr pull</button>
+          <button class="tab" role="tab" aria-selected="true" data-pane="pane-docker">compose</button>
+          <button class="tab" role="tab" aria-selected="false" data-pane="pane-pull">ghcr</button>
           <button class="copy" data-copy-target="pane-docker" type="button">copy</button>
         </div>
         <div class="panes">
           <pre class="pane" id="pane-docker"><code>docker compose up -d --build
-<span class="c"># host uses 127.0.0.1:18080; containers use host.docker.internal:18080</span>
-curl -s --max-time 15 -x socks5h://127.0.0.1:18080 https://ifconfig.me</code></pre>
+<span class="c"># host: 127.0.0.1:18080 · container: host.docker.internal:18080</span>
+curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me</code></pre>
           <pre class="pane" id="pane-pull" hidden><code>docker pull ghcr.io/abewisnu/maruta:latest
 docker run -d --name tunnel-lb \
   -p 127.0.0.1:18080:1080 \
@@ -150,25 +125,25 @@ docker run -d --name tunnel-lb \
         </div>
       </div>
     </div>
+    <p class="note">Use <code>socks5h://</code> so DNS goes through the tunnel. On Linux add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code> for container-to-host access.</p>
   </div>
 </section>
 
 <section class="section" id="env">
   <div class="wrap">
     <p class="kicker">04 / env</p>
-    <h2>Configuration variables</h2>
+    <h2>Configuration</h2>
     <div class="tablewrap">
       <table>
         <thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead>
         <tbody>
-          <tr><td><code>LOAD_BALANCE</code></td><td><code>roundrobin</code></td><td><code>roundrobin</code>/<code>rr</code> = cycle through backends; <code>failover</code>/<code>primary</code>/<code>standby</code>/<code>fifo</code> = first backend primary</td></tr>
-          <tr><td><code>FORCE_IPV4</code></td><td><code>0</code></td><td><code>1</code> adds <code>ssh -4</code> to every tunnel (dialing side only; remote egress can still be IPv6)</td></tr>
-          <tr><td><code>IDLE_TIMEOUT</code></td><td><code>600</code></td><td>Haproxy client/server idle timeout in seconds; numeric only</td></tr>
-          <tr><td><code>KNOWN_HOSTS_DIR</code></td><td><code>/data/known_hosts</code></td><td>Per-host known_hosts files (<code>&lt;host&gt;.kh</code>), writable fallback <code>/tmp</code></td></tr>
+          <tr><td><code>LOAD_BALANCE</code></td><td><code>roundrobin</code></td><td><code>roundrobin</code> / <code>rr</code> cycles; <code>failover</code> / <code>primary</code> / <code>standby</code> / <code>fifo</code> = first primary</td></tr>
+          <tr><td><code>FORCE_IPV4</code></td><td><code>0</code></td><td><code>1</code> adds <code>ssh -4</code> (dial side only; remote egress can still be IPv6)</td></tr>
+          <tr><td><code>IDLE_TIMEOUT</code></td><td><code>600</code></td><td>Haproxy idle timeout in seconds</td></tr>
+          <tr><td><code>KNOWN_HOSTS_DIR</code></td><td><code>/data/known_hosts</code></td><td>Per-host known_hosts files (<code>&lt;host&gt;.kh</code>), fallback <code>/tmp</code></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">Apply changes with <code>docker compose up -d --force-recreate tunnel-lb</code>.</p>
   </div>
 </section>
 
@@ -178,15 +153,14 @@ docker run -d --name tunnel-lb \
     <h2>Troubleshooting</h2>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Symptom</th><th>Cause / fix</th></tr></thead>
+        <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
         <tbody>
-          <tr><td><code>No tunnels configured</code></td><td><code>tunnels.txt</code> empty or malformed; each line needs <code>HOST PORT USER PASS</code>.</td></tr>
-          <tr><td>No traffic in logs</td><td>Set <code>LOAD_BALANCE=roundrobin</code>, recreate, watch <code>docker compose logs -f tunnel-lb</code>.</td></tr>
-          <tr><td>Exit IP still IPv6 with <code>FORCE_IPV4=1</code></td><td><code>ssh -4</code> only affects the tunnel dial; the remote host may egress IPv6.</td></tr>
-          <tr><td>Tunnel loops <code>respawn in 3s</code></td><td>Run <code>python3 scripts/validate_tunnels.py tunnels.txt --live</code> to test auth/reachability.</td></tr>
-          <tr><td>Container unhealthy, tunnels UP elsewhere</td><td>Health needs ≥1 backend <code>UP</code> via the stats socket; check <code>docker exec tunnel-lb /healthcheck.sh; echo rc=$?</code>.</td></tr>
-          <tr><td><code>host.docker.internal</code> unresolved on Linux</td><td>Add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code> to the consuming container.</td></tr>
-          <tr><td>Backoff stuck at 60s</td><td>Expected while a tunnel is down &lt;30s uptime; resets once it stays up 30s.</td></tr>
+          <tr><td><code>No tunnels configured</code></td><td>Each line needs <code>HOST PORT USER PASS</code>.</td></tr>
+          <tr><td>No traffic in logs</td><td>Set <code>LOAD_BALANCE=roundrobin</code>, recreate, watch logs.</td></tr>
+          <tr><td>Exit IP still IPv6</td><td><code>FORCE_IPV4=1</code> forces the dial; remote host may egress IPv6.</td></tr>
+          <tr><td>Tunnel loops <code>respawn</code></td><td><code>python3 scripts/validate_tunnels.py tunnels.txt --live</code></td></tr>
+          <tr><td>Container unhealthy</td><td><code>docker exec tunnel-lb /healthcheck.sh; echo rc=$?</code></td></tr>
+          <tr><td><code>host.docker.internal</code> unresolved</td><td>Linux: add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -196,25 +170,13 @@ docker run -d --name tunnel-lb \
 <section class="section" id="links">
   <div class="wrap">
     <p class="kicker">06 / links</p>
-    <h2>Where to look</h2>
-    <div class="grid three">
-      <a class="card link" data-reveal href="https://github.com/abewisnu/maruta">
-        <span class="num">↗</span>
-        <h3>Source</h3>
-        <p>Repo, issues, releases, branch protection.</p>
-      </a>
-      <a class="card link" data-reveal href="https://github.com/abewisnu/maruta/wiki">
-        <span class="num">↗</span>
-        <h3>Wiki</h3>
-        <p>Architecture, configuration, scripts, security, CI.</p>
-      </a>
-      <a class="card link" data-reveal href="https://github.com/abewisnu/maruta/pkgs/container/maruta">
-        <span class="num">↗</span>
-        <h3>Image</h3>
-        <p>GHCR: <code>latest</code> and <code>vX.Y.Z</code>, amd64 + arm64.</p>
-      </a>
+    <h2>Links</h2>
+    <div class="links">
+      <a href="https://github.com/abewisnu/maruta">github ↗</a>
+      <a href="https://github.com/abewisnu/maruta/wiki">wiki ↗</a>
+      <a href="https://github.com/abewisnu/maruta/pkgs/container/maruta">ghcr image ↗</a>
     </div>
-    <p class="note">License MIT. <code>tunnels.txt</code> and <code>.env</code> are git-ignored — never commit real credentials.</p>
+    <p class="note">MIT. <code>tunnels.txt</code> and <code>.env</code> are git-ignored — never commit real credentials.</p>
   </div>
 </section>
 

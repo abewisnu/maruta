@@ -11,10 +11,6 @@
     { cls: 'cmd', text: '$ docker compose up -d' },
     { cls: 'cmd', text: '$ curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me' },
     { cls: 'ok',  text: '2600:3c04::5' },
-    { cls: 'cmd', text: '$ curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me' },
-    { cls: 'ok',  text: '2a01:7e01:2a3:44b::2' },
-    { cls: 'cmd', text: '$ curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me' },
-    { cls: 'ok',  text: '2a01:4f8:1c1c:f7dc::1' },
     { cls: 'cmd', text: '$ _' }
   ];
 
