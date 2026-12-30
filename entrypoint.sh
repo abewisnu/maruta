@@ -4,7 +4,7 @@ set -e
 CONFIG="/config/tunnels.txt"
 HAPROXY="/tmp/haproxy.cfg"
 
-say() { echo "$(date '+%Y-%m-%d %H:%M:%S') [maruta] $*"; }
+say() { printf "%s [maruta] %s\n" "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$*"; }
 
 if [ ! -f "$CONFIG" ]; then
   echo "ERROR: $CONFIG not found"
@@ -80,7 +80,7 @@ fi
 cat > "$HAPROXY" <<EOF
 global
   maxconn 4096
-  log stdout format raw local0
+  log stderr format raw local0
 
 defaults
   mode tcp
@@ -103,4 +103,9 @@ $SERVERS
 EOF
 
 say "starting haproxy on :1080 (balance=$BALANCE)"
-exec haproxy -db -f "$HAPROXY" -q
+# haproxy only logs to a regular file when run in foreground; tail it into container stdout
+: > /tmp/haproxy.log
+haproxy -db -f "$HAPROXY" >> /tmp/haproxy.log 2>&1 &
+HAPID=$!
+tail -n +1 -f /tmp/haproxy.log &
+wait $HAPID
