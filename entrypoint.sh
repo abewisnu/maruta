@@ -1,5 +1,5 @@
 #!/bin/sh
-set -e
+set -eu
 
 CONFIG="/config/tunnels.txt"
 HAPROXY="/tmp/haproxy.cfg"
@@ -72,11 +72,13 @@ $SERVER_LINE"
   fi
 
   (
+    SSHPID=""
+    trap 'if [ -n "$SSHPID" ]; then kill "$SSHPID" 2>/dev/null; fi; exit 0' TERM INT
     backoff=3
     while true; do
       started=$(date +%s)
       say "tunnel t${i} starting: ${user}@${host}:${port} -> 127.0.0.1:${lport}"
-      if SSHPASS="$pass" sshpass -e ssh $IPFLAG -q -N -D 127.0.0.1:${lport} \
+      SSHPASS="$pass" sshpass -e ssh $IPFLAG -q -N -D 127.0.0.1:${lport} \
         -o StrictHostKeyChecking=accept-new \
         -o UserKnownHostsFile="${KNOWN_DIR}/kh_${i}" \
         -o LogLevel=ERROR \
@@ -85,11 +87,10 @@ $SERVER_LINE"
         -o ExitOnForwardFailure=yes \
         -o PreferredAuthentications=password \
         -o PubkeyAuthentication=no \
-        -p "$port" "$user@$host"; then
-        rc=0
-      else
-        rc=$?
-      fi
+        -p "$port" "$user@$host" &
+      SSHPID=$!
+      rc=0
+      wait "$SSHPID" || rc=$?
       uptime=$(( $(date +%s) - started ))
       if [ "$uptime" -ge 30 ]; then
         backoff=3

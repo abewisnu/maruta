@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.4.0] - 2026-12-30
+
+### Changed
+- CI now Trivy-scans the image **before** pushing to GHCR (amd64 scan artifact) instead of after publishing.
+- `entrypoint.sh`: `set -u` for unset-variable safety; SIGTERM to a tunnel loop now kills the running `ssh` child directly.
+- Logo assets renamed to ASCII filenames (`maruta-512.png`, etc.).
+
 ## [0.3.0] - 2026-12-30
 
 ### Changed

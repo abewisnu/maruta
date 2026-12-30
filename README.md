@@ -1,7 +1,7 @@
 # maruta
 
 <p align="center">
-  <img src="assets/maruta-512×512.png" alt="maruta logo" width="256">
+  <img src="assets/maruta-512.png" alt="maruta logo" width="256">
 </p>
 
 <p align="center">
