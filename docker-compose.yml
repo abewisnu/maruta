@@ -1,0 +1,14 @@
+services:
+  tunnel-lb:
+    build: .
+    container_name: tunnel-lb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:1080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    tmpfs:
+      - /tmp

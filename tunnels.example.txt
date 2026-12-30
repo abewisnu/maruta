@@ -1,0 +1,5 @@
+# maruta tunnel list — one per line:
+#   HOST PORT USER PASS
+# copy to tunnels.txt and fill in real credentials
+host1.example.com 22 user1 pass1
+host2.example.com 22 user2 pass2

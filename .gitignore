@@ -1,0 +1,10 @@
+# secrets
+tunnels.txt
+*.env
+
+# runtime / generated
+haproxy.cfg
+*.log
+
+# os / editor
+.DS_Store
