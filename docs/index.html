@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home — maruta</title>
-<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin or failover, health checks, auto-respawn, Docker-ready. MIT.">
+<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin, failover, leastconn or sticky balancing, health checks, auto-respawn, optional stats page, Docker-ready. MIT.">
 <meta name="theme-color" content="#050607">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
@@ -40,7 +40,7 @@
     <p class="kicker">v0.6.0 · Local · Single Host · MIT</p>
     <h1>One SOCKS5 Endpoint.<br>Many SSH Tunnels.</h1>
     
-    <p class="lede">Keeps N <code>ssh -D</code> tunnels alive and exposes one SOCKS5 port in front of them. Round-robin or failover, health checks, exponential backoff.</p>
+    <p class="lede">Keeps N <code>ssh -D</code> tunnels alive and exposes one SOCKS5 port in front of them. Round-robin, failover, leastconn or sticky balancing, health checks, exponential backoff, optional stats page.</p>
     <div class="actions">
       <a class="btn" href="quickstart.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg></span>Quick Start</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21c-4 1-4-2-5-2m10 4v-3.5a4.5 4.5 0 00-1.3-3.2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1.1-.3-3.6 1.3a11.4 11.4 0 00-6 0C6.3 2.4 5.2 2.7 5.2 2.7A4.3 4.3 0 003.9 5.7 4.6 4.6 0 003.9 9c0 4.6 2.7 5.7 5.5 6a4.5 4.5 0 00-1.3 3.2V23"/></svg></span>GitHub</a>
@@ -100,7 +100,8 @@
     <h2>One Endpoint. Fewer Moving Parts.</h2>
     <div class="rows">
       <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h8l10-3v12L11 17H3z"/><path d="M3 8l9 3M11 12v4l-9-3"/></svg></span><span class="tag">Single Port</span><p>Point every client at one local SOCKS5 endpoint instead of configuring each tunnel separately.</p></div>
-      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span><span class="tag">Auto Balance</span><p>Round-robin or failover across all tunnels. Dead tunnels drop out of rotation automatically.</p></div>
+      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span><span class="tag">Auto Balance</span><p>Round-robin, failover, leastconn or sticky (per client IP) across all tunnels. Dead tunnels drop out of rotation automatically.</p></div>
+      <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 4 5-8"/></svg></span><span class="tag">Live Stats</span><p>Optional haproxy stats page (STATS=1) plus a raw stats socket — sessions, health and transfer counters per tunnel.</p></div>
       <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tag">Self-Healing</span><p>Each tunnel respawns with exponential backoff and recovers without manual intervention.</p></div>
       <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M4 6l16 12M20 6L4 18"/></svg></span><span class="tag">Exit IP Rotate</span><p>New connections rotate across healthy tunnels — useful for avoiding per-IP limits.</p></div>
       <div class="row"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M7 21h10M12 17v4"/></svg></span><span class="tag">Docker Ready</span><p>Small Alpine image, non-root, multi-arch (amd64 + arm64), GHCR published.</p></div>
