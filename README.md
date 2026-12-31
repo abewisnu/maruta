@@ -12,6 +12,8 @@
   <img src="https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
   <img src="https://img.shields.io/badge/ghcr.io-maruta-blue?style=for-the-badge&logo=github&logoColor=white" alt="GHCR">
   <img src="https://github.com/abewisnu/maruta/actions/workflows/ci.yml/badge.svg" alt="CI">
+  <a href="https://doi.org/10.5281/zenodo.25848785"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25848785.svg" alt="DOI"></a>
+  <span>Paper: CC BY 4.0 · Code: MIT</span>
 </p>
 
 
@@ -244,3 +246,12 @@ Tunnel respawn uses exponential backoff (3s → 60s cap) and resets after 30s of
 ## 📄 License
 
 MIT — see [`LICENSE`](LICENSE).
+
+## 📚 Citation
+
+A working paper describing maruta is published on Zenodo:
+
+- DOI: [`10.5281/zenodo.25848785`](https://doi.org/10.5281/zenodo.25848785)
+- Record: [zenodo.org/records/25848785](https://zenodo.org/records/25848785)
+
+Paper license: CC BY 4.0 · Code license: MIT
