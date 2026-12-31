@@ -29,7 +29,15 @@ ACCENT_SOFT = "#14200c"
 DOWN = "#ff6b6b"
 PKT_GLOW = "#2b3a15"
 
-MONO = "/System/Library/Fonts/SFNSMono.ttf"
+# Same font family as the site's --mono stack (JetBrains Mono), with fallbacks.
+_FONT_CANDIDATES = [
+    os.path.expanduser("~/Library/Fonts/JetBrainsMono[wght].ttf"),
+    "/Library/Fonts/JetBrainsMono[wght].ttf",
+    "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf",
+    "/usr/share/fonts/JetBrainsMono/JetBrainsMono-Regular.ttf",
+    "/System/Library/Fonts/SFNSMono.ttf",
+]
+MONO = next((p for p in _FONT_CANDIDATES if os.path.exists(p)), _FONT_CANDIDATES[-1])
 FONT_MAIN = ImageFont.truetype(MONO, int(13 * S))
 FONT_SUB = ImageFont.truetype(MONO, int(9.5 * S))
 
