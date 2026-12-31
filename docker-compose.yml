@@ -7,10 +7,14 @@ services:
     pids_limit: 256
     ports:
       - "127.0.0.1:18080:1080"
+      # stats page (opt-in: STATS=1 in .env); refuses connections when STATS=0
+      - "127.0.0.1:${STATS_HOST_PORT:-18081}:${STATS_PORT:-8404}"
     environment:
       LOAD_BALANCE: ${LOAD_BALANCE:-roundrobin}
       FORCE_IPV4: ${FORCE_IPV4:-0}
       IDLE_TIMEOUT: ${IDLE_TIMEOUT:-600}
+      STATS: ${STATS:-0}
+      STATS_PORT: ${STATS_PORT:-8404}
     read_only: true
     cap_drop:
       - ALL
