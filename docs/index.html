@@ -25,16 +25,16 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="index.html" aria-label="maruta home">
+    <a class="brand" href="#top" aria-label="maruta home">
       <img src="assets/maruta-32.png" width="24" height="24" alt="">
       <span>maruta<span class="dot">_</span></span>
     </a>
     <nav class="nav" id="nav" aria-label="main">
-      <a href="index.html">Home</a>
-      <a href="how-it-works.html">How</a>
-      <a href="quickstart.html">Quick start</a>
-      <a href="configuration.html">Config</a>
-      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="#top">Home</a>
+      <a href="#how">How</a>
+      <a href="#quick">Quick start</a>
+      <a href="#config">Config</a>
+      <a href="#trouble">Troubleshooting</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
   </div>
@@ -47,7 +47,7 @@
     <h1>One SOCKS5 <span class="accent">endpoint.</span><br>Many SSH tunnels.</h1>
     <p class="lede">Keeps N <code>ssh -D</code> tunnels alive and exposes one SOCKS5 port in front of them. Round-robin, failover, leastconn or sticky balancing, health checks, exponential backoff, optional stats page.</p>
     <div class="actions">
-      <a class="btn" href="quickstart.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg></span>Quick Start</a>
+      <a class="btn" href="#quick"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg></span>Quick Start</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21c-4 1-4-2-5-2m10 4v-3.5a4.5 4.5 0 00-1.3-3.2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1.1-.3-3.6 1.3a11.4 11.4 0 00-6 0C6.3 2.4 5.2 2.7 5.2 2.7A4.3 4.3 0 003.9 5.7 4.6 4.6 0 003.9 9c0 4.6 2.7 5.7 5.5 6a4.5 4.5 0 00-1.3 3.2V23"/></svg></span>GitHub</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta/wiki"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>Wiki</a>
     </div>
@@ -145,10 +145,146 @@
       </div>
     </div>
     <div class="links" style="margin-top:1.25rem">
-      <a href="how-it-works.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.5-1.5"/></svg></span>how it works</a>
-      <a href="quickstart.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>Quick Start</a>
-      <a href="configuration.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg></span>configuration</a>
-      <a href="troubleshooting.html"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 015-2.5M9 9v5M9 9h4M9 9v-2M12 3L3 20h18z"/></svg></span>troubleshooting</a>
+      <a href="#how"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.5-1.5"/></svg></span>how it works</a>
+      <a href="#quick"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>Quick Start</a>
+      <a href="#config"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg></span>configuration</a>
+      <a href="#trouble"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 015-2.5M9 9v5M9 9h4M9 9v-2M12 3L3 20h18z"/></svg></span>troubleshooting</a>
+    </div>
+  </div>
+</section>
+
+<section class="section page" id="how">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">01 / How It Works</p>
+      <h1>How It Works</h1>
+      <p class="lede">One container runs N long-lived SSH tunnels and puts a single haproxy SOCKS5 front door in front of them. No remote-side install — only SSH credentials.</p>
+    </div>
+    <div class="rows">
+      <div class="row" data-reveal>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.5-1.5"/></svg></span><span class="tag">Tunnels</span>
+        <p>One line in <code>tunnels.txt</code> = one <code>ssh -N -D 127.0.0.1:1081+i</code> loop. Format <code>HOST PORT USER PASS</code>; duplicates skipped.</p>
+      </div>
+      <div class="row" data-reveal>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span><span class="tag">Balance</span>
+        <p><code>roundrobin</code> cycles new connections through <code>UP</code> backends. <code>failover</code> keeps the first tunnel primary, others hot standby. <code>leastconn</code> sends new work to the least busy tunnel. <code>source</code> keeps one client IP on one tunnel (sticky).</p>
+      </div>
+      <div class="row" data-reveal>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span><span class="tag">Health</span>
+        <p>TCP check per local SOCKS listener: <code>inter 2s fall 2 rise 1</code>. Container is <code>healthy</code> only if haproxy listens and ≥1 backend is UP.</p>
+      </div>
+      <div class="row" data-reveal>
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7M21 3v6h-6"/></svg></span><span class="tag">Respawn</span>
+        <p>Each tunnel loop restarts ssh with backoff <code>3s → 6s → … → 60s</code>; resets after 30s of uptime. <code>docker kill -s HUP tunnel-lb</code> reloads config.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section page" id="quick">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">03 / Quick Start</p>
+      <h1>Run It</h1>
+      <p class="lede">From zero to a working local SOCKS5 endpoint in four commands.</p>
+    </div>
+    <div class="split">
+      <ol class="steps">
+        <li><span>01</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code>, fill hosts.</li>
+        <li><span>02</span> tune <code>.env</code> if needed.</li>
+        <li><span>03</span> <code>docker compose up -d --build</code></li>
+        <li><span>04</span> point clients at <code>socks5h://127.0.0.1:18080</code>.</li>
+      </ol>
+      <div class="code">
+        <div class="tabs" role="tablist" aria-label="run mode">
+          <button class="tab" role="tab" aria-selected="true" data-pane="pane-docker"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span>Compose</button>
+          <button class="tab" role="tab" aria-selected="false" data-pane="pane-pull"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12v13H6zM6 7l1-3h10l1 3M9 10h6M9 14h6M9 18h4"/></svg></span>GHCR</button>
+          <button class="copy" data-copy-target="pane-docker" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>Copy</button>
+        </div>
+        <div class="panes">
+          <pre class="pane" id="pane-docker"><code>docker compose up -d --build
+<span class="c"># host: 127.0.0.1:18080 · container: host.docker.internal:18080</span>
+curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me</code></pre>
+          <pre class="pane" id="pane-pull" hidden><code>docker pull ghcr.io/abewisnu/maruta:latest
+docker run -d --name tunnel-lb \
+  -p 127.0.0.1:18080:1080 \
+  -v "$PWD/tunnels.txt:/config/tunnels.txt:ro" \
+  ghcr.io/abewisnu/maruta:latest</code></pre>
+        </div>
+      </div>
+    </div>
+    <p class="note"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v5"/></svg></span>Use <code>socks5h://</code> so DNS goes through the tunnel. On Linux add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code> for container-to-host access.</p>
+  </div>
+</section>
+<section class="section page" id="config">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">02 / Config</p>
+      <h1>Tunnel Configuration</h1>
+      <p class="lede"><code>tunnels.txt</code> lists one backend per line. Keep it out of git — it holds credentials.</p>
+    </div>
+    <div class="split">
+      <ul class="list list-icons">
+        <li>Four whitespace-separated fields: <code>HOST PORT USER PASS</code>.</li>
+        <li>Blank lines and <code>#</code> comments ignored.</li>
+        <li>Duplicate <code>host:user</code> skipped with a warning.</li>
+        <li>Reload with <code>docker kill -s HUP tunnel-lb</code>, or recreate the container.</li>
+        <li>Atomic-save editors leave the old inode mounted — recreate after editing.</li>
+      </ul>
+      <div class="codewrap">
+        <button class="copy" data-copy-target="tunnels-example" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>Copy</button>
+        <pre class="term" id="tunnels-example"><span class="c"># HOST PORT USER PASS</span>
+tunnel-a.example.com 22 alice <strong>••••</strong>
+tunnel-b.example.com 22 bob   <strong>••••</strong>
+tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="env">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">04 / Env</p>
+      <h2>Environment Variables</h2>
+      <p class="section-lede">All optional. Defaults keep the original behaviour.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg></span>Variable</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Default</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>LOAD_BALANCE</code></td><td><code>roundrobin</code></td><td><code>roundrobin</code> / <code>rr</code> cycles; <code>failover</code> / <code>primary</code> / <code>standby</code> / <code>fifo</code> = first primary; <code>leastconn</code> / <code>lc</code> = fewest active sessions wins; <code>source</code> / <code>sticky</code> = same client IP keeps the same tunnel</td></tr>
+          <tr><td><code>FORCE_IPV4</code></td><td><code>0</code></td><td><code>1</code> adds <code>ssh -4</code> (dial side only; remote egress can still be IPv6)</td></tr>
+          <tr><td><code>IDLE_TIMEOUT</code></td><td><code>600</code></td><td>Haproxy idle timeout in seconds</td></tr>
+          <tr><td><code>STATS</code></td><td><code>0</code></td><td><code>1</code> enables the haproxy web stats page (loopback only, no auth)</td></tr>
+          <tr><td><code>STATS_PORT</code></td><td><code>8404</code></td><td>Container-internal stats port when <code>STATS=1</code></td></tr>
+          <tr><td><code>STATS_HOST_PORT</code></td><td><code>18081</code></td><td>Host-side stats port, bound to <code>127.0.0.1</code> only</td></tr>
+          <tr><td><code>KNOWN_HOSTS_DIR</code></td><td><code>/data/known_hosts</code></td><td>Per-host known_hosts files (<code>&lt;host&gt;.kh</code>), fallback <code>/tmp</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Sticky mode (<code>LOAD_BALANCE=source</code>) keeps each client IP on one tunnel; if that tunnel dies, haproxy remaps the client to a surviving one. Raw stats are always available without <code>STATS=1</code>: <code>docker exec tunnel-lb sh -c 'printf "show stat\n" | socat - UNIX-CONNECT:/tmp/haproxy.sock'</code></p>
+  </div>
+</section>
+<section class="section page" id="trouble">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">05 / Ops</p>
+      <h1>Troubleshooting</h1>
+      <p class="lede">Start with <code>docker compose logs -f tunnel-lb</code> and the stats page / socket.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10 3L2 20h20L14 3z"/></svg></span>Symptom</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 7l5 5-5 5M4 12h15"/></svg></span>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>No tunnels configured</code></td><td>Each line needs <code>HOST PORT USER PASS</code>.</td></tr>
+          <tr><td>No traffic in logs</td><td>Set <code>LOAD_BALANCE=roundrobin</code>, recreate, watch logs.</td></tr>
+          <tr><td>Exit IP still IPv6</td><td><code>FORCE_IPV4=1</code> forces the dial; remote host may egress IPv6.</td></tr>
+          <tr><td>Tunnel loops <code>respawn</code></td><td><code>python3 scripts/validate_tunnels.py tunnels.txt --live</code></td></tr>
+          <tr><td>Container unhealthy</td><td><code>docker exec tunnel-lb /healthcheck.sh; echo rc=$?</code></td></tr>
+          <tr><td><code>host.docker.internal</code> unresolved</td><td>Linux: add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code>.</td></tr>
+          <tr><td>Stats port refuses connection</td><td>Enable <code>STATS=1</code> in <code>.env</code>, then recreate the container.</td></tr>
+          <tr><td>Session stuck on one tunnel</td><td><code>LOAD_BALANCE=source</code> is sticky by design — switch to <code>roundrobin</code> / <code>leastconn</code> to rotate.</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
