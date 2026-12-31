@@ -160,6 +160,31 @@
       <h1>How It Works</h1>
       <p class="lede">One container runs N long-lived SSH tunnels and puts a single haproxy SOCKS5 front door in front of them. No remote-side install — only SSH credentials.</p>
     </div>
+    <div class="workflow-anim" aria-label="Workflow animation: client to haproxy load balancer to SSH tunnel pool to remote hosts">
+      <svg viewBox="0 0 760 220" role="img" aria-label="maruta workflow animation">
+        <g class="wf-node"><rect x="12" y="80" width="120" height="60" rx="8"/><text x="72" y="106" text-anchor="middle">client</text><text x="72" y="124" text-anchor="middle" class="sub">socks5h://</text></g>
+        <g class="wf-node"><rect x="200" y="80" width="150" height="60" rx="8"/><text x="275" y="106" text-anchor="middle">haproxy</text><text x="275" y="124" text-anchor="middle" class="sub">:1080 balance</text></g>
+        <g class="wf-node"><rect x="420" y="20" width="130" height="36" rx="8"/><text x="485" y="43" text-anchor="middle">tunnel t0</text></g>
+        <g class="wf-node"><rect x="420" y="62" width="130" height="36" rx="8"/><text x="485" y="85" text-anchor="middle">tunnel t1</text></g>
+        <g class="wf-node"><rect x="420" y="104" width="130" height="36" rx="8"/><text x="485" y="127" text-anchor="middle">tunnel t2</text></g>
+        <g class="wf-node"><rect x="420" y="146" width="130" height="36" rx="8"/><text x="485" y="169" text-anchor="middle">tunnel t3</text></g>
+        <g class="wf-node"><rect x="620" y="80" width="128" height="60" rx="8"/><text x="684" y="106" text-anchor="middle">remote</text><text x="684" y="124" text-anchor="middle" class="sub">ssh -D</text></g>
+        <path class="wf-flow" d="M132 110 H200"/>
+        <path class="wf-flow" d="M350 110 L420 38"/>
+        <path class="wf-flow" d="M350 110 L420 80"/>
+        <path class="wf-flow" d="M350 110 L420 122"/>
+        <path class="wf-flow" d="M350 110 L420 164"/>
+        <path class="wf-flow" d="M550 38 L620 110"/>
+        <path class="wf-flow" d="M550 80 L620 110"/>
+        <path class="wf-flow" d="M550 122 L620 110"/>
+        <path class="wf-flow" d="M550 164 L620 110"/>
+        <circle class="wf-pkt" r="4"><animateMotion dur="3s" repeatCount="indefinite" path="M72 110 H275"/></circle>
+        <circle class="wf-pkt" r="4"><animateMotion dur="3s" begin="0.6s" repeatCount="indefinite" path="M275 110 L485 38 L684 110"/></circle>
+        <circle class="wf-pkt" r="4"><animateMotion dur="3s" begin="1.2s" repeatCount="indefinite" path="M275 110 L485 122 L684 110"/></circle>
+        <circle class="wf-pkt" r="4"><animateMotion dur="3s" begin="1.8s" repeatCount="indefinite" path="M275 110 L485 164 L684 110"/></circle>
+      </svg>
+    </div>
+
     <div class="rows">
       <div class="row" data-reveal>
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.5-1.5"/></svg></span><span class="tag">Tunnels</span>
@@ -187,32 +212,17 @@
       <h1>Run It</h1>
       <p class="lede">From zero to a working local SOCKS5 endpoint in four commands.</p>
     </div>
-    <div class="split">
-      <ol class="steps">
-        <li><span>01</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code>, fill hosts.</li>
-        <li><span>02</span> tune <code>.env</code> if needed.</li>
-        <li><span>03</span> <code>docker compose up -d --build</code></li>
-        <li><span>04</span> point clients at <code>socks5h://127.0.0.1:18080</code>.</li>
-      </ol>
-      <div class="code">
-        <div class="tabs" role="tablist" aria-label="run mode">
-          <button class="tab" role="tab" aria-selected="true" data-pane="pane-docker"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span>Compose</button>
-          <button class="tab" role="tab" aria-selected="false" data-pane="pane-pull"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 7h12v13H6zM6 7l1-3h10l1 3M9 10h6M9 14h6M9 18h4"/></svg></span>GHCR</button>
-          <button class="copy" data-copy-target="pane-docker" type="button"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>Copy</button>
-        </div>
-        <div class="panes">
-          <pre class="pane" id="pane-docker"><code>docker compose up -d --build
-<span class="c"># host: 127.0.0.1:18080 · container: host.docker.internal:18080</span>
-curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me</code></pre>
-          <pre class="pane" id="pane-pull" hidden><code>docker pull ghcr.io/abewisnu/maruta:latest
-docker run -d --name tunnel-lb \
-  -p 127.0.0.1:18080:1080 \
-  -v "$PWD/tunnels.txt:/config/tunnels.txt:ro" \
-  ghcr.io/abewisnu/maruta:latest</code></pre>
-        </div>
-      </div>
+    <div class="terminal-anim">
+      <div class="terminal-bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="terminal-title">bash — maruta</span></div>
+      <pre class="terminal-body"><code><span class="cmd">$</span> cp tunnels.example.txt tunnels.txt
+<span class="out">✓ tunnels configured</span>
+<span class="cmd">$</span> docker compose up -d --build
+<span class="out">[+] Running 4/4  tunnel-lb  Started</span>
+<span class="cmd">$</span> curl -s -x socks5h://127.0.0.1:18080 https://ifconfig.me
+<span class="out">203.0.113.42</span>
+<span class="cmd">$</span> <span class="typed" data-text="docker compose logs -f tunnel-lb">docker compose logs -f tunnel-lb</span><span class="cursor"></span></code></pre>
     </div>
-    <p class="note"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v5"/></svg></span>Use <code>socks5h://</code> so DNS goes through the tunnel. On Linux add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code> for container-to-host access.</p>
+    <div class="terminal-hint"><span class="blink-dot"></span>terminal replay · copy commands from the snippets above</div>
   </div>
 </section>
 <section class="section page" id="config">

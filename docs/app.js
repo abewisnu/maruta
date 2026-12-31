@@ -252,5 +252,29 @@
     initTabs();
     initCopy();
     initYear();
+    initTerminal();
   });
 })();
+
+  /* ---------- terminal replay ---------- */
+  function initTerminal() {
+    var code = $('pre.terminal-body code');
+    if (!code) return;
+    var typedEl = $('.typed', code);
+    if (!typedEl) return;
+    if (reduce) return;
+    var text = typedEl.getAttribute('data-text') || typedEl.textContent;
+    typedEl.textContent = '';
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    typedEl.appendChild(cursor);
+
+    var i = 0;
+    function type() {
+      if (i >= text.length) { cursor.style.opacity = '0'; return; }
+      typedEl.textContent = text.slice(0, i + 1);
+      i++;
+      setTimeout(type, 34);
+    }
+    setTimeout(type, 900);
+  }
