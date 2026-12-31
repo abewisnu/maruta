@@ -13,7 +13,6 @@
   <img src="https://img.shields.io/badge/ghcr.io-maruta-blue?style=for-the-badge&logo=github&logoColor=white" alt="GHCR">
   <img src="https://github.com/abewisnu/maruta/actions/workflows/ci.yml/badge.svg" alt="CI">
   <a href="https://doi.org/10.5281/zenodo.25848785"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25848785.svg" alt="DOI"></a>
-  <span>Paper: CC BY 4.0 · Code: MIT</span>
 </p>
 
 
