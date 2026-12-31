@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configuration — maruta</title>
-<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin, failover, leastconn or sticky balancing, health checks, auto-respawn, optional stats page, Docker-ready. MIT.">
+<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin, failover, leastconn or sticky balancing, health checks, exponential backoff, optional stats page, Docker-ready. MIT.">
 <meta name="theme-color" content="#050607">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
 <link rel="apple-touch-icon" href="assets/maruta-1024.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,11 +23,11 @@
       <img src="assets/maruta-32.png" width="24" height="24" alt="">
       <span>maruta<span class="dot">_</span></span>
     </a>
-        <nav class="nav" id="nav" aria-label="main">
+    <nav class="nav" id="nav" aria-label="main">
       <a href="index.html">Home</a>
       <a href="how-it-works.html">How</a>
-      <a href="quickstart.html">Quick Start</a>
-      <a href="configuration.html">Config</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="configuration.html" class="active" aria-current="page">Config</a>
       <a href="troubleshooting.html">Troubleshooting</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
@@ -35,16 +35,19 @@
 </header>
 
 <main id="main">
-<section class="section" id="config">
+<section class="section page" id="config">
   <div class="wrap">
-    <p class="kicker">02 / Config</p>
-    <h2>Tunnel Configuration</h2>
+    <div class="page-head">
+      <p class="kicker">02 / Config</p>
+      <h1>Tunnel Configuration</h1>
+      <p class="lede"><code>tunnels.txt</code> lists one backend per line. Keep it out of git — it holds credentials.</p>
+    </div>
     <div class="split">
       <ul class="list list-icons">
         <li>Four whitespace-separated fields: <code>HOST PORT USER PASS</code>.</li>
         <li>Blank lines and <code>#</code> comments ignored.</li>
         <li>Duplicate <code>host:user</code> skipped with a warning.</li>
-        <li>Reload: <code>docker kill -s HUP tunnel-lb</code>, or recreate the container.</li>
+        <li>Reload with <code>docker kill -s HUP tunnel-lb</code>, or recreate the container.</li>
         <li>Atomic-save editors leave the old inode mounted — recreate after editing.</li>
       </ul>
       <div class="codewrap">
@@ -57,10 +60,14 @@ tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
     </div>
   </div>
 </section>
+
 <section class="section" id="env">
   <div class="wrap">
-    <p class="kicker">04 / Env</p>
-    <h2>Configuration</h2>
+    <div class="section-head">
+      <p class="kicker">04 / Env</p>
+      <h2>Environment Variables</h2>
+      <p class="section-lede">All optional. Defaults keep the original behaviour.</p>
+    </div>
     <div class="tablewrap">
       <table>
         <thead><tr><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg></span>Variable</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Default</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>Effect</th></tr></thead>
@@ -75,7 +82,7 @@ tunnel-c.example.com 2222 carol <strong>••••</strong></pre>
         </tbody>
       </table>
     </div>
-    <p class="dim">Sticky mode (<code>LOAD_BALANCE=source</code>) keeps each client IP on one tunnel; if that tunnel dies, haproxy remaps the client to a surviving one. Raw stats are always available without <code>STATS=1</code>: <code>docker exec tunnel-lb sh -c 'printf "show stat\n" | socat - UNIX-CONNECT:/tmp/haproxy.sock'</code></p>
+    <p class="note">Sticky mode (<code>LOAD_BALANCE=source</code>) keeps each client IP on one tunnel; if that tunnel dies, haproxy remaps the client to a surviving one. Raw stats are always available without <code>STATS=1</code>: <code>docker exec tunnel-lb sh -c 'printf "show stat\n" | socat - UNIX-CONNECT:/tmp/haproxy.sock'</code></p>
   </div>
 </section>
 </main>

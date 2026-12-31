@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Troubleshooting — maruta</title>
-<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin, failover, leastconn or sticky balancing, health checks, auto-respawn, optional stats page, Docker-ready. MIT.">
+<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin, failover, leastconn or sticky balancing, health checks, exponential backoff, optional stats page, Docker-ready. MIT.">
 <meta name="theme-color" content="#050607">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
 <link rel="apple-touch-icon" href="assets/maruta-1024.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,22 +23,25 @@
       <img src="assets/maruta-32.png" width="24" height="24" alt="">
       <span>maruta<span class="dot">_</span></span>
     </a>
-        <nav class="nav" id="nav" aria-label="main">
+    <nav class="nav" id="nav" aria-label="main">
       <a href="index.html">Home</a>
       <a href="how-it-works.html">How</a>
-      <a href="quickstart.html">Quick Start</a>
+      <a href="quickstart.html">Quick start</a>
       <a href="configuration.html">Config</a>
-      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="troubleshooting.html" class="active" aria-current="page">Troubleshooting</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="toggle menu">☰</button>
   </div>
 </header>
 
 <main id="main">
-<section class="section" id="trouble">
+<section class="section page" id="trouble">
   <div class="wrap">
-    <p class="kicker">05 / Ops</p>
-    <h2>Troubleshooting</h2>
+    <div class="page-head">
+      <p class="kicker">05 / Ops</p>
+      <h1>Troubleshooting</h1>
+      <p class="lede">Start with <code>docker compose logs -f tunnel-lb</code> and the stats page / socket.</p>
+    </div>
     <div class="tablewrap">
       <table>
         <thead><tr><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10 3L2 20h20L14 3z"/></svg></span>Symptom</th><th><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 7l5 5-5 5M4 12h15"/></svg></span>Fix</th></tr></thead>
