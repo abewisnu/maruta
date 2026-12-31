@@ -46,7 +46,7 @@
       </div>
       <div class="row">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></span><span class="tag">Balance</span>
-        <p><code>roundrobin</code> cycles new connections through <code>UP</code> backends. <code>failover</code> keeps the first tunnel primary, others hot standby.</p>
+        <p><code>roundrobin</code> cycles new connections through <code>UP</code> backends. <code>failover</code> keeps the first tunnel primary, others hot standby. <code>leastconn</code> sends new work to the least busy tunnel. <code>source</code> keeps one client IP on one tunnel (sticky).</p>
       </div>
       <div class="row">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span><span class="tag">Health</span>
@@ -64,7 +64,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <span>maruta · one endpoint, many tunnels</span>
-    <span class="dim">v0.5.0 · <span id="year"></span></span>
+    <span class="dim">v0.6.0 · <span id="year"></span></span>
   </div>
 </footer>
 

@@ -31,7 +31,8 @@
 - 📝 Reads `tunnels.txt` — one `HOST PORT USER PASS` per line (space-separated; passwords cannot contain spaces).
 - 🔐 Opens one SSH dynamic forward (`ssh -D`) per line on `127.0.0.1:1081+i`.
 - ⚖️ haproxy (tcp mode) balances them on `:1080`, published as `127.0.0.1:18080`.
-- 🔁 Balancing mode selectable via `.env`: `roundrobin` (default) or `failover`.
+- 🔁 Balancing mode selectable via `.env`: `roundrobin` (default), `failover`, `leastconn`, or `source` (sticky per client IP).
+- 📊 Optional haproxy stats page via `STATS=1` (`http://127.0.0.1:18081/`), plus raw stats from the admin socket.
 - ❤️ Dead tunnels are skipped automatically (health check every 2s, `fall 2 rise 1`).
 - 🛰️ `FORCE_IPV4=1` forces every tunnel to use `ssh -4` (IPv4 only).
 - 📜 Structured logs in `docker logs`: tunnel lifecycle, health events, every connection.
@@ -109,9 +110,38 @@ cp .env.example .env
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LOAD_BALANCE` | `roundrobin` | `roundrobin` = each request cycles through tunnels; `failover` = first tunnel is primary, others hot standby |
+| `LOAD_BALANCE` | `roundrobin` | `roundrobin` = each request cycles through tunnels; `failover` = first tunnel is primary, others hot standby; `leastconn` = new connections go to the tunnel with the fewest active sessions; `source` = sticky, same client IP always uses the same tunnel |
 | `FORCE_IPV4` | `0` | `1` = every tunnel uses `ssh -4` (IPv4 only) |
 | `IDLE_TIMEOUT` | `600` | Haproxy client/server idle timeout in seconds; idle SOCKS5 connections are closed after this long |
+| `STATS` | `0` | `1` = enable haproxy web stats page on `STATS_PORT` (published only to `127.0.0.1`, no auth) |
+| `STATS_PORT` | `8404` | Container-internal stats port (used when `STATS=1`) |
+| `STATS_HOST_PORT` | `18081` | Host-side port for the stats page (bound to `127.0.0.1` only) |
+
+All four balancing modes are opt-in through `.env`; the default stays `roundrobin`.
+
+### Balancing modes at a glance
+
+| Mode | Best for | Trade-off |
+|---|---|---|
+| `roundrobin` | even spread of new connections, rotate exit IP | each request may exit from a different IP |
+| `failover` | one primary exit, hot standby | standbys carry no traffic |
+| `leastconn` | mixed connection lifetimes (long downloads + short calls) | no strict rotation |
+| `source` | sites that break when IP changes mid-session | heavier clients stick to one tunnel |
+
+### Stats page and socket
+
+```sh
+# .env
+STATS=1
+# then recreate: docker compose up -d --force-recreate tunnel-lb
+open http://127.0.0.1:18081/
+```
+
+Raw CSV (works even with `STATS=0`):
+
+```sh
+docker exec tunnel-lb sh -c 'printf "show stat\n" | socat - UNIX-CONNECT:/tmp/haproxy.sock'
+```
 
 Apply changes:
 ```sh

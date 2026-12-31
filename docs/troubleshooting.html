@@ -49,6 +49,8 @@
           <tr><td>Tunnel loops <code>respawn</code></td><td><code>python3 scripts/validate_tunnels.py tunnels.txt --live</code></td></tr>
           <tr><td>Container unhealthy</td><td><code>docker exec tunnel-lb /healthcheck.sh; echo rc=$?</code></td></tr>
           <tr><td><code>host.docker.internal</code> unresolved</td><td>Linux: add <code>extra_hosts: ["host.docker.internal:host-gateway"]</code>.</td></tr>
+          <tr><td>Stats port refuses connection</td><td>Enable <code>STATS=1</code> in <code>.env</code>, then recreate the container.</td></tr>
+          <tr><td>Session stuck on one tunnel</td><td><code>LOAD_BALANCE=source</code> is sticky by design — switch to <code>roundrobin</code> / <code>leastconn</code> to rotate.</td></tr>
         </tbody>
       </table>
     </div>
@@ -59,7 +61,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <span>maruta · one endpoint, many tunnels</span>
-    <span class="dim">v0.5.0 · <span id="year"></span></span>
+    <span class="dim">v0.6.0 · <span id="year"></span></span>
   </div>
 </footer>
 

@@ -32,12 +32,34 @@ case "$IDLE_TIMEOUT" in
 esac
 
 # LOAD_BALANCE: roundrobin (default) | failover (first tunnel wins, rest are standby)
+#               leastconn (send new connections to the tunnel with fewest active)
+#               source    (sticky: same client IP always exits via the same tunnel)
 LOAD_BALANCE="${LOAD_BALANCE:-roundrobin}"
 case "$LOAD_BALANCE" in
   roundrobin|rr) BALANCE="roundrobin" ;;
   failover|primary|standby|fifo) BALANCE="first" ;;
+  leastconn|lc) BALANCE="leastconn" ;;
+  source|sticky) BALANCE="source" ;;
   *)
-    echo "ERROR: unsupported LOAD_BALANCE='$LOAD_BALANCE' (use: roundrobin | failover)"
+    echo "ERROR: unsupported LOAD_BALANCE='$LOAD_BALANCE' (use: roundrobin | failover | leastconn | source)"
+    exit 1
+    ;;
+esac
+
+# STATS: 0 (default) | 1 -> haproxy serves a web stats page (container-internal
+# port STATS_PORT, default 8404). Publish it from docker-compose when enabled.
+STATS="${STATS:-0}"
+STATS_PORT="${STATS_PORT:-8404}"
+case "$STATS" in
+  0|1) ;;
+  *)
+    echo "ERROR: STATS must be 0 or 1 (got '$STATS')"
+    exit 1
+    ;;
+esac
+case "$STATS_PORT" in
+  ''|*[!0-9]*)
+    echo "ERROR: STATS_PORT must be a number (got '$STATS_PORT')"
     exit 1
     ;;
 esac
@@ -138,6 +160,18 @@ if [ -z "$SERVERS" ]; then
   exit 1
 fi
 
+# optional web stats page; docker-compose publishes it on 127.0.0.1 only
+if [ "$STATS" = "1" ]; then
+  STATS_BLOCK="listen stats
+  mode http
+  bind *:${STATS_PORT}
+  stats enable
+  stats uri /
+  stats refresh 5s"
+else
+  STATS_BLOCK=""
+fi
+
 cat > "$HAPROXY" <<EOF
 global
   maxconn 4096
@@ -162,6 +196,8 @@ frontend socks_in
 backend tunnels
   balance $BALANCE
 $SERVERS
+
+$STATS_BLOCK
 EOF
 
 say "starting haproxy on :1080 (balance=$BALANCE, idle_timeout=${IDLE_TIMEOUT}s)"

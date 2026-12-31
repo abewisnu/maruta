@@ -16,7 +16,14 @@ def main() -> int:
     dst = sys.argv[2] if len(sys.argv) > 2 else "haproxy.cfg"
 
     mode = os.environ.get("LOAD_BALANCE", "roundrobin").lower()
-    balance = "first" if mode in ("failover", "primary", "standby", "fifo") else "roundrobin"
+    if mode in ("failover", "primary", "standby", "fifo"):
+        balance = "first"
+    elif mode in ("leastconn", "lc"):
+        balance = "leastconn"
+    elif mode in ("source", "sticky"):
+        balance = "source"
+    else:
+        balance = "roundrobin"
 
     servers = []
     with open(src) as f:

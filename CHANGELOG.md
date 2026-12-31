@@ -3,6 +3,21 @@
 All notable changes to this project are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.6.0] - 2026-12-31
+
+### Added
+- `LOAD_BALANCE=leastconn|lc` — new connections go to the tunnel with the fewest active sessions.
+- `LOAD_BALANCE=source|sticky` — sticky sessions via haproxy `balance source`; same client IP keeps one tunnel, remapped if it dies.
+- Optional haproxy web stats page (`STATS=1`, `STATS_PORT` internal, `STATS_HOST_PORT` loopback-only host port) plus documented raw `show stat` access through the stats socket.
+
+### Changed
+- `docker-compose.yml` now publishes the stats port (refused by default via `STATS=0`).
+- `.env.example` documents `STATS` / `STATS_PORT` / `STATS_HOST_PORT`.
+
+### Docs
+- README: balancing modes table, stats page + socket usage.
+- `docs/configuration.html`, `docs/how-it-works.html`, `docs/troubleshooting.html`, `docs/index.html`, `docs/quickstart.html` updated; footer version bumped to 0.6.0.
+
 ## [0.5.0] - 2026-12-31
 
 ### Fixed
