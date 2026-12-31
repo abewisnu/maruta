@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quick start — maruta</title>
-<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin, failover, leastconn or sticky balancing, health checks, auto-respawn, optional stats page, Docker-ready. MIT.">
+<title>Quick Start — maruta</title>
+<meta name="description" content="maruta is a local SOCKS5 load balancer in front of multiple SSH tunnel backends. Round-robin, failover, leastconn or sticky balancing, health checks, exponential backoff, optional stats page, Docker-ready. MIT.">
 <meta name="theme-color" content="#050607">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/maruta-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/maruta-16.png">
 <link rel="apple-touch-icon" href="assets/maruta-1024.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,10 +23,10 @@
       <img src="assets/maruta-32.png" width="24" height="24" alt="">
       <span>maruta<span class="dot">_</span></span>
     </a>
-        <nav class="nav" id="nav" aria-label="main">
+    <nav class="nav" id="nav" aria-label="main">
       <a href="index.html">Home</a>
       <a href="how-it-works.html">How</a>
-      <a href="quickstart.html">Quick Start</a>
+      <a href="quickstart.html" class="active" aria-current="page">Quick start</a>
       <a href="configuration.html">Config</a>
       <a href="troubleshooting.html">Troubleshooting</a>
     </nav>
@@ -35,16 +35,19 @@
 </header>
 
 <main id="main">
-<section class="section" id="quick">
+<section class="section page" id="quick">
   <div class="wrap">
-    <p class="kicker">03 / Quick Start</p>
-    <h2>Run It</h2>
+    <div class="page-head">
+      <p class="kicker">03 / Quick Start</p>
+      <h1>Run It</h1>
+      <p class="lede">From zero to a working local SOCKS5 endpoint in four commands.</p>
+    </div>
     <div class="split">
       <ol class="steps">
-        <li><span class="stepnum">1</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code>, fill hosts.</li>
-        <li><span class="stepnum">2</span> tune <code>.env</code> if needed.</li>
-        <li><span class="stepnum">3</span> <code>docker compose up -d --build</code></li>
-        <li><span class="stepnum">4</span> point clients at <code>socks5h://127.0.0.1:18080</code>.</li>
+        <li><span>01</span> copy <code>tunnels.example.txt</code> to <code>tunnels.txt</code>, fill hosts.</li>
+        <li><span>02</span> tune <code>.env</code> if needed.</li>
+        <li><span>03</span> <code>docker compose up -d --build</code></li>
+        <li><span>04</span> point clients at <code>socks5h://127.0.0.1:18080</code>.</li>
       </ol>
       <div class="code">
         <div class="tabs" role="tablist" aria-label="run mode">
