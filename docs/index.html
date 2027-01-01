@@ -46,6 +46,7 @@
     <p class="kicker">v0.6.0 · Local · Single host · MIT</p>
     <h1>One SOCKS5 <span class="accent">endpoint.</span><br>Many SSH tunnels.</h1>
     <p class="lede">Keeps N <code>ssh -D</code> tunnels alive and exposes one SOCKS5 port in front of them. Round-robin, failover, leastconn or sticky balancing, health checks, exponential backoff, optional stats page.</p>
+    <p class="hero-endpoint"><span class="hero-endpoint-label">Local SOCKS5 endpoint</span> <code>socks5h://127.0.0.1:18080</code> <span class="hero-endpoint-hint">— point your client here</span></p>
     <div class="actions">
       <a class="btn" href="#quick"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg></span>Quick Start</a>
       <a class="btn ghost" href="https://github.com/abewisnu/maruta"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21c-4 1-4-2-5-2m10 4v-3.5a4.5 4.5 0 00-1.3-3.2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1.1-.3-3.6 1.3a11.4 11.4 0 00-6 0C6.3 2.4 5.2 2.7 5.2 2.7A4.3 4.3 0 003.9 5.7 4.6 4.6 0 003.9 9c0 4.6 2.7 5.7 5.5 6a4.5 4.5 0 00-1.3 3.2V23"/></svg></span>GitHub</a>
@@ -60,7 +61,6 @@
       <span class="badge pink">STATS=1</span>
       <span class="badge mint">alpine 3.25</span>
     </div>
-    <p class="note">Helps: <code>socks5h://127.0.0.1:18080</code> · README embedded animation below is the live page itself</p>
   </div>
 
   <div class="topo" id="topo">
@@ -109,6 +109,7 @@
       <g id="topo-packets"></g>
     </svg>
   </div>
+  <p class="topo-caption">Live topology demo — the same animation embedded in the README.</p>
 </section>
 
 <section class="section" id="why">
